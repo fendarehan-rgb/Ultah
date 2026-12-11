@@ -193,7 +193,8 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
 .character{width:min(29vw,130px);height:min(44vw,21dvh,200px)}
 .character.badge{padding:2px}
 .character{cursor:pointer;-webkit-tap-highlight-color:transparent}
-#charBubble{position:absolute;z-index:7;max-width:min(72vw,270px);padding:16px 26px;border:2px solid #e6d3a3;border-radius:50%/48%;background:#f7ecd0;color:#4a3a1c;font:600 14px/1.4 Jost,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 0 14px rgba(216,179,111,.28);opacity:0;transform:translateY(6px) scale(.94);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#charBubble{position:absolute;z-index:7;max-width:min(72vw,270px);padding:22px 32px;border-radius:50%/46%;background:#f7ecd0;color:#4a3a1c;font:600 14px/1.4 Jost,sans-serif;text-align:center;filter:drop-shadow(1.5px 0 0 #e0c88a) drop-shadow(-1.5px 0 0 #e0c88a) drop-shadow(0 1.5px 0 #e0c88a) drop-shadow(0 -1.5px 0 #e0c88a) drop-shadow(0 8px 14px rgba(0,0,0,.4));opacity:0;transform:translateY(6px) scale(.94);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#charBubble::before{content:'';position:absolute;inset:-16px -14px;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 18px,#f7ecd0 0 17px,transparent 18px),radial-gradient(circle at 38% 15px,#f7ecd0 0 19px,transparent 20px),radial-gradient(circle at 62% 16px,#f7ecd0 0 19px,transparent 20px),radial-gradient(circle at 85% 19px,#f7ecd0 0 17px,transparent 18px),radial-gradient(circle at 15% calc(100% - 18px),#f7ecd0 0 17px,transparent 18px),radial-gradient(circle at 38% calc(100% - 15px),#f7ecd0 0 19px,transparent 20px),radial-gradient(circle at 62% calc(100% - 16px),#f7ecd0 0 19px,transparent 20px),radial-gradient(circle at 85% calc(100% - 19px),#f7ecd0 0 17px,transparent 18px),radial-gradient(circle at 18px 36%,#f7ecd0 0 16px,transparent 17px),radial-gradient(circle at 18px 68%,#f7ecd0 0 15px,transparent 16px),radial-gradient(circle at calc(100% - 18px) 36%,#f7ecd0 0 16px,transparent 17px),radial-gradient(circle at calc(100% - 18px) 68%,#f7ecd0 0 15px,transparent 16px)}
 #charBubble.on{opacity:1;transform:none}
 #h0 .balloon{z-index:2}
 #h0 .b1{left:2%;bottom:15%}.b2{right:2%;bottom:18%}.b3{left:auto;right:12%;top:12%}
@@ -474,8 +475,8 @@ if (charBox && bubble) charBox.addEventListener('click', e => {
   bubble.textContent = txt; bubble.classList.remove('on');
   const h0 = $('#h0').getBoundingClientRect(), r = el.getBoundingClientRect(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
   let x = r.left + r.width / 2 - bw / 2 - h0.left;
-  x = Math.max(8, Math.min(h0.width - bw - 8, x));
-  let y = r.top - bh - 8 - h0.top; if (y < 8) y = r.bottom + 8 - h0.top;
+  x = Math.max(22, Math.min(h0.width - bw - 22, x));
+  let y = r.top - bh - 14 - h0.top; if (y < 22) y = r.bottom + 14 - h0.top;
   bubble.style.left = x + 'px'; bubble.style.top = y + 'px';
   void bubble.offsetWidth; bubble.classList.add('on');
   clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.remove('on'), 3800);
