@@ -570,11 +570,17 @@ function pindah(n) {
 }
 
 /* halaman 0: full layar + mulai */
-$('#mulai').onclick = () => {
+function layarPenuh() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
   const e = document.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen;
   try {
     if (f) Promise.resolve(f.call(e)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('portrait')).catch(() => {});
   } catch (x) {}
+}
+/* browser hanya mengizinkan layar penuh setelah sentuhan pertama: pakai sentuhan pertama di mana saja */
+addEventListener('pointerdown', layarPenuh, { once: true, capture: true });
+$('#mulai').onclick = () => {
+  layarPenuh();
   pindah(1);
 };
 
