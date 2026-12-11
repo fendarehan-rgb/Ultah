@@ -1,6 +1,6 @@
 name = "ultah-future-wishes"
 main = "src/index.js"
-compatibility_date = "2026-12-12"
+compatibility_date = "2026-12-10"
 
 [vars]
 WISH_SEND_AT = "2027-12-13T00:00:00+07:00"
