@@ -116,14 +116,6 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
 .kosong{background:repeating-linear-gradient(45deg,var(--gold2) 0 8px,var(--cream) 8px 16px);opacity:.5}
 .kosong img{visibility:hidden}
 #kata{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:19px;line-height:1.7;max-width:32ch;white-space:pre-wrap}
-#harapanBox{margin-top:34px;padding-top:24px;border-top:1px solid rgba(39,31,16,.2)}
-#harapanBox h2{color:var(--gold2);font:600 clamp(1.8rem,8vw,2.35rem)/1.08 "Cormorant Garamond",Georgia,serif}
-#harapanBox p{margin-top:9px;color:rgba(39,31,16,.76);font-size:14px;line-height:1.5}
-#harapan{display:block;width:100%;min-height:150px;margin-top:16px;padding:15px 14px;resize:vertical;border:1px solid rgba(122,90,38,.35);border-radius:4px;outline:none;background:rgba(244,234,210,.78);color:var(--ink);font:400 16px/1.6 "Jost",sans-serif}
-#harapan:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(216,179,111,.16)}
-.harapan-count{margin-top:6px;text-align:right;color:rgba(39,31,16,.48);font-size:12px}
-#kirimHarapan{display:block;width:100%;margin-top:14px}
-#harapanStatus{margin-top:12px;min-height:1.5em;color:var(--gold2);font-size:14px;line-height:1.5}
 #dari{margin-top:16px;padding-top:14px;border-top:1px solid rgba(39,31,16,.25);font-size:15px;letter-spacing:.03em;color:var(--gold2)}
 
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.82;mix-blend-mode:screen}.hal{z-index:1}
@@ -312,14 +304,6 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
   <div class="isi">
     <div class="fotos" id="fotos"></div>
     <p id="kata"></p>
-    <div id="harapanBox">
-      <h2>Harapan ke depannya</h2>
-      <p>Harapan ini akan disimpan dan dijadwalkan untuk dikirim ke WhatsApp kamu pada <strong>13 Desember 2027</strong>.</p>
-      <textarea id="harapan" maxlength="800" placeholder="Tulis harapanmu di sini..."></textarea>
-      <div class="harapan-count"><span id="harapanCount">0</span>/800</div>
-      <button class="btn" id="kirimHarapan" type="button">💌 Kirim Harapan</button>
-      <div id="harapanStatus" role="status" aria-live="polite"></div>
-    </div>
     <p id="dari"></p>
   </div>
   <svg class="kilau" viewBox="-60 -60 120 120" aria-hidden="true">
@@ -466,9 +450,7 @@ const CONFIG = {
   lagu1: "folder/lagu1.mp3",
   video: "folder/video.mp4",
   lagu2: "folder/lagu2.mp3",
-  foto: ["folder/foto1.jpg", "folder/foto2.jpg", "folder/foto3.jpg"],
-  // Ganti setelah Worker Cloudflare dibuat/deploy.
-  wishesApi: "https://ultah-future-wishes.fendarehan-ultah.workers.dev/api/wishes"
+  foto: ["folder/foto1.jpg", "folder/foto2.jpg", "folder/foto3.jpg"]
 };
 /* ============================ selesai ============================ */
 
@@ -537,42 +519,6 @@ C.foto.slice(0, 3).forEach((src, i) => {
   f.append(im); $('#fotos').append(f);
 });
 $('#kata').textContent = C.kataHadiah;
-const harapan = $('#harapan');
-const harapanCount = $('#harapanCount');
-const harapanStatus = $('#harapanStatus');
-const kirimHarapan = $('#kirimHarapan');
-if (harapan && harapanCount) {
-  harapan.addEventListener('input', () => { harapanCount.textContent = harapan.value.length; });
-}
-if (kirimHarapan) {
-  kirimHarapan.addEventListener('click', async () => {
-    const text = harapan ? harapan.value.trim() : '';
-    if (!text) {
-      if (harapanStatus) harapanStatus.textContent = 'Tulis harapanmu dulu ya. ✍️';
-      harapan?.focus();
-      return;
-    }
-    kirimHarapan.disabled = true;
-    if (harapanStatus) harapanStatus.textContent = 'Menyimpan harapan...';
-    try {
-      const res = await fetch(C.wishesApi, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({wish: text})
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan harapan.');
-      if (harapanStatus) harapanStatus.textContent = '💌 Harapanmu tersimpan. Pesan ini dijadwalkan untuk dikirim pada 13 Desember 2027.';
-      harapan.value = '';
-      harapanCount.textContent = '0';
-    } catch (err) {
-      if (harapanStatus) harapanStatus.textContent = 'Belum berhasil terkirim. Coba lagi nanti.';
-      console.error(err);
-    } finally {
-      kirimHarapan.disabled = false;
-    }
-  });
-}
 $('#dari').textContent = C.dari ? 'Dari ' + C.dari : '';
 
 /* fireworks + confetti: birthday atmosphere without external libraries */
