@@ -462,7 +462,10 @@ const kata = C.ucapan.split(/\s+/);
 kata.forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = w; $('#ucap').append(s); });
 document.querySelectorAll('.nx').forEach(b => b.textContent = C.tombolNext);
 $('#vtext').textContent = C.teksVideo;
-$('#vid').src = C.video;
+$('#vid').src = mediaUrl(C.video);
+$('#vid').preload = 'auto';
+$('#vid').addEventListener('error', () => console.warn('Gagal memuat video:', $('#vid').src));
+$('#vid').load();
 C.langkah.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('#langkah').append(li); });
 C.foto.slice(0, 3).forEach((src, i) => {
   const f = document.createElement('figure'), im = new Image();
@@ -485,8 +488,12 @@ fxLoop();
 setInterval(()=>{ if(fxRunning && !document.hidden){ burst(W*(.16+Math.random()*.68),H*(.12+Math.random()*.28)); } },2600);
 function partyBurst(){burst(W*.5,H*.32);for(let i=0;i<70;i++){const e=document.createElement('i');e.className='conf';e.style.left=(35+Math.random()*30)+'%';e.style.setProperty('--x',(Math.random()*180-90)+'px');e.style.setProperty('--rot',(Math.random()*900-450)+'deg');e.style.setProperty('--dur',(1.8+Math.random()*2.2)+'s');e.style.setProperty('--delay',(Math.random()*.35)+'s');e.style.background=['#d8b36f','#7cb4a8','#9b86d6','#f4ead2'][i%4];document.getElementById('confetti').appendChild(e);setTimeout(()=>e.remove(),4500)}}
 
-const a1 = new Audio(C.lagu1), a2 = new Audio(C.lagu2);
+const mediaUrl = p => new URL(p, document.baseURI).href;
+const a1 = new Audio(mediaUrl(C.lagu1)), a2 = new Audio(mediaUrl(C.lagu2));
+a1.preload = a2.preload = 'auto';
 a1.loop = a2.loop = true;
+a1.addEventListener('error', () => console.warn('Gagal memuat lagu1:', a1.src));
+a2.addEventListener('error', () => console.warn('Gagal memuat lagu2:', a2.src));
 function fade(a) {
   let n = 0; // iOS: volume read-only, jadi dibatasi jumlah langkah
   const t = setInterval(() => {
@@ -511,7 +518,7 @@ function pindah(n) {
   w.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 420, easing: ez, fill: 'forwards' }).onfinish = () => {
     document.querySelector('.hal.aktif').classList.remove('aktif');
     $('#h' + n).classList.add('aktif'); cur = n;
-    if (n === 2) { fade(a1); $('#vid').play().catch(() => {}); }
+    if (n === 2) { fade(a1); const v=$('#vid'); v.play().catch(() => {}); }
     if (n === 3) $('#vid').pause();
     w.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: 320, easing: ez, fill: 'forwards' }).onfinish = () => { w.style.pointerEvents = 'none'; sibuk = false; };
   };
@@ -536,7 +543,12 @@ $('#g1').onclick = function () {
   a1.play().catch(() => {});
   setTimeout(() => $('#n1').classList.add('on'), 1400 + kata.length * 55 + 500);
 };
-$('#n1').onclick = () => pindah(2);
+$('#n1').onclick = () => {
+  const v = $('#vid');
+  v.load();
+  v.play().catch(() => {});
+  pindah(2);
+};
 $('#n2').onclick = () => pindah(3);
 
 /* halaman 3: goyang untuk membuka */
