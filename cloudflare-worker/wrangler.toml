@@ -1,0 +1,14 @@
+name = "ultah-future-wishes"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+
+[vars]
+WISH_SEND_AT = "2027-12-13T00:00:00+07:00"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ultah-future-wishes"
+database_id = "0adb3dad-ca62-4f08-b2b7-47375da70625"
+
+[triggers]
+crons = ["0 * * * *"]
