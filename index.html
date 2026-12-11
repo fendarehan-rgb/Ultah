@@ -192,6 +192,9 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
 #characterIntro{top:13%;height:auto}
 .character{width:min(29vw,130px);height:min(44vw,21dvh,200px)}
 .character.badge{padding:2px}
+.character{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#charBubble{position:absolute;z-index:7;max-width:min(70vw,260px);padding:10px 14px;border:1px solid rgba(216,179,111,.7);border-radius:16px;background:rgba(16,20,42,.94);color:#f4ead2;font:500 14px/1.4 Jost,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(6px) scale(.94);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#charBubble.on{opacity:1;transform:none}
 #h0 .balloon{z-index:2}
 #h0 .b1{left:2%;bottom:15%}.b2{right:2%;bottom:18%}.b3{left:auto;right:12%;top:12%}
 #h1 .balloon{z-index:1;opacity:.28}
@@ -242,6 +245,7 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
 <section class="hal aktif" id="h0">
   <div class="party-lights" aria-hidden="true"></div>
   <div id="characterIntro" aria-label="Enam karakter pembuka"></div>
+  <div id="charBubble" role="status" aria-live="polite"></div>
   <span class="balloon b1"></span><span class="balloon b2"></span><span class="balloon b3"></span>
   <h1 id="introT"></h1>
   <button class="btn" id="mulai" type="button"></button>
@@ -413,6 +417,15 @@ const CONFIG = {
   // Isi dengan 6 file karakter. Contoh: karakter1.png sampai karakter6.png
   karakter: ["folder/karakter1.png","folder/karakter2.png","folder/karakter3.png","folder/karakter4.png","folder/karakter5.png","folder/karakter6.png"],
   tampilkanKarakter: true,
+  // Teks yang muncul saat karakter diketuk (urutan sama dengan karakter1 sampai karakter6)
+  ucapanKarakter: [
+    "Selamat ulang tahun! Semoga harimu menyenangkan.",
+    "Happy birthday! Semoga semua hal baik datang ke kamu.",
+    "Selamat bertambah usia! Tetap jadi dirimu yang seru.",
+    "Selamat ulang tahun! Semoga tahun ini penuh tawa.",
+    "Happy birthday! Semoga semua yang kamu tunggu terwujud.",
+    "Selamat ulang tahun! Semoga sehat dan bahagia selalu."
+  ],
   mulai: "Ketuk untuk mulai",
   petunjuk: "Ketuk kadonya",
   judul: "Selamat ulang tahun,",
@@ -452,6 +465,21 @@ if (C.tampilkanKarakter && charBox) {
     charBox.appendChild(im);
   });
 } else if(charBox) charBox.hidden=true;
+/* ketuk karakter: tampilkan teks ucapan */
+const bubble = $('#charBubble'); let bubbleT = 0;
+if (charBox && bubble) charBox.addEventListener('click', e => {
+  const el = e.target.closest('.character'); if (!el) return;
+  const i = [...charBox.children].indexOf(el), txt = (C.ucapanKarakter || [])[i];
+  if (!txt) return;
+  bubble.textContent = txt; bubble.classList.remove('on');
+  const h0 = $('#h0').getBoundingClientRect(), r = el.getBoundingClientRect(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+  let x = r.left + r.width / 2 - bw / 2 - h0.left;
+  x = Math.max(8, Math.min(h0.width - bw - 8, x));
+  let y = r.top - bh - 8 - h0.top; if (y < 8) y = r.bottom + 8 - h0.top;
+  bubble.style.left = x + 'px'; bubble.style.top = y + 'px';
+  void bubble.offsetWidth; bubble.classList.add('on');
+  clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.remove('on'), 3800);
+});
 const tg = $('#tg').innerHTML;
 $('#g1').innerHTML = tg.split('__ID__').join('a'); $('#g3').innerHTML = tg.split('__ID__').join('b');
 
@@ -515,6 +543,7 @@ function pindah(n) {
   const w = $('#wipe'), ez = 'cubic-bezier(.7,0,.3,1)';
   w.style.pointerEvents = 'auto';
   if(charBox && !charBox.classList.contains('vanish')) charBox.classList.add('vanish');
+  if(bubble) bubble.classList.remove('on');
   w.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 420, easing: ez, fill: 'forwards' }).onfinish = () => {
     document.querySelector('.hal.aktif').classList.remove('aktif');
     $('#h' + n).classList.add('aktif'); cur = n;
