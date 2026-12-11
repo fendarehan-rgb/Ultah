@@ -472,12 +472,9 @@ if (C.tampilkanKarakter && charBox) {
   });
 } else if(charBox) charBox.hidden=true;
 /* ketuk karakter: tampilkan teks ucapan */
-const bubble = $('#charBubble'); let bubbleT = 0;
-if (charBox && bubble) charBox.addEventListener('click', e => {
-  const el = e.target.closest('.character'); if (!el) return;
-  const i = [...charBox.children].indexOf(el), txt = (C.ucapanKarakter || [])[i];
-  if (!txt) return;
-  bubble.textContent = txt; bubble.classList.remove('on');
+const bubble = $('#charBubble'); let bubbleT = 0, bubbleW = 0;
+function tampilBubble(el, txt) {
+  bubble.textContent = txt;
   const h0 = $('#h0').getBoundingClientRect(), r = el.getBoundingClientRect(), bw = bubble.offsetWidth, bh = bubble.offsetHeight;
   let x = r.left + r.width / 2 - bw / 2 - h0.left;
   x = Math.max(14, Math.min(h0.width - bw - 14, x));
@@ -488,6 +485,16 @@ if (charBox && bubble) charBox.addEventListener('click', e => {
   bubble.style.left = x + 'px'; bubble.style.top = y + 'px';
   void bubble.offsetWidth; bubble.classList.add('on');
   clearTimeout(bubbleT); bubbleT = setTimeout(() => bubble.classList.remove('on'), 3800);
+}
+if (charBox && bubble) charBox.addEventListener('click', e => {
+  const el = e.target.closest('.character'); if (!el) return;
+  const i = [...charBox.children].indexOf(el), txt = (C.ucapanKarakter || [])[i];
+  if (!txt) return;
+  clearTimeout(bubbleT); clearTimeout(bubbleW);
+  if (bubble.classList.contains('on') || bubbleW) { // tutup dulu balon lama, baru buka yang baru
+    bubble.classList.remove('on');
+    bubbleW = setTimeout(() => { bubbleW = 0; tampilBubble(el, txt); }, 240);
+  } else tampilBubble(el, txt);
 });
 const tg = $('#tg').innerHTML;
 $('#g1').innerHTML = tg.split('__ID__').join('a'); $('#g3').innerHTML = tg.split('__ID__').join('b');
