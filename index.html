@@ -175,6 +175,89 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
   .show .txt{animation:none;box-shadow:0 0 30px rgba(216,179,111,.2),0 16px 28px -14px rgba(0,0,0,.4)}
 }
 
+
+/* ===== SCROLLABLE MEMORY LETTER ===== */
+#h3.reveal{
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+}
+#h3.reveal .isi{
+  width:min(100%,720px);
+  max-width:none;
+  margin:0 auto;
+  padding:18px 0 90px;
+}
+.memory-list{display:flex;flex-direction:column;gap:46px}
+.memory-card{display:flex;flex-direction:column;gap:16px;width:100%}
+.memory-card.right{align-items:flex-end}
+.memory-card.left{align-items:flex-start}
+.memory-photo{
+  width:min(72vw,330px);
+  aspect-ratio:4/5;
+  background:var(--cream);
+  border:1.5px solid var(--gold2);
+  overflow:hidden;
+  box-shadow:0 18px 35px -16px rgba(39,31,16,.55);
+  transform:rotate(-2.5deg);
+}
+.memory-card.left .memory-photo{transform:rotate(2.5deg)}
+.memory-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.memory-photo.kosong{background:repeating-linear-gradient(45deg,var(--gold2) 0 8px,var(--cream) 8px 16px)}
+.memory-photo.kosong img{visibility:hidden}
+.memory-copy{width:min(100%,560px);padding:0 4px}
+.memory-card.right .memory-copy{text-align:right}
+.memory-card.left .memory-copy{text-align:left}
+.memory-kicker,.harapan-kicker{
+  display:block;
+  margin-bottom:7px;
+  color:var(--gold2);
+  font:600 10px/1 "Jost",sans-serif;
+  letter-spacing:.28em;
+}
+.memory-copy p{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(1.3rem,5.5vw,1.65rem);
+  line-height:1.45;
+  font-style:italic;
+  white-space:pre-wrap;
+}
+.harapan-box{
+  margin-top:64px;
+  padding-top:30px;
+  border-top:1px solid rgba(39,31,16,.2);
+}
+.harapan-box h2{
+  color:var(--gold2);
+  font:600 clamp(1.8rem,8vw,2.35rem)/1.08 "Cormorant Garamond",Georgia,serif;
+}
+.harapan-box p{margin-top:9px;color:rgba(39,31,16,.76);font-size:15px;line-height:1.5}
+#harapan{
+  display:block;
+  width:100%;
+  min-height:180px;
+  margin-top:18px;
+  padding:17px 16px;
+  resize:vertical;
+  border:1px solid rgba(122,90,38,.35);
+  border-radius:4px;
+  outline:none;
+  background:rgba(244,234,210,.78);
+  color:var(--ink);
+  font:400 16px/1.6 "Jost",sans-serif;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45);
+}
+#harapan:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(216,179,111,.16)}
+#harapan::placeholder{color:rgba(39,31,16,.46)}
+.harapan-count{margin-top:6px;text-align:right;color:rgba(39,31,16,.48);font-size:12px}
+#dari{margin-top:28px;padding-top:18px;border-top:1px solid rgba(39,31,16,.2)}
+@media(max-width:420px){
+  #h3.reveal .isi{padding-left:2px;padding-right:2px}
+  .memory-photo{width:min(72vw,300px)}
+}
+
 /* ===== V3 FINAL OVERRIDES ===== */
 #fx{z-index:0;opacity:.95}
 #debu{z-index:0;opacity:.75}
@@ -302,8 +385,38 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
     <button class="btn" id="alt" type="button" hidden>Buka hadiah langsung ✨</button>
   </div>
   <div class="isi">
-    <div class="fotos" id="fotos"></div>
-    <p id="kata"></p>
+    <div class="memory-list" id="memoryList">
+      <article class="memory-card right">
+        <div class="memory-photo"><img id="foto1" alt="Kenangan pertama"></div>
+        <div class="memory-copy">
+          <span class="memory-kicker">Kenangan pertama</span>
+          <p id="cerita1"></p>
+        </div>
+      </article>
+      <article class="memory-card left">
+        <div class="memory-photo"><img id="foto2" alt="Kenangan kedua"></div>
+        <div class="memory-copy">
+          <span class="memory-kicker">Kenangan kedua</span>
+          <p id="cerita2"></p>
+        </div>
+      </article>
+      <article class="memory-card right">
+        <div class="memory-photo"><img id="foto3" alt="Kenangan ketiga"></div>
+        <div class="memory-copy">
+          <span class="memory-kicker">Kenangan ketiga</span>
+          <p id="cerita3"></p>
+        </div>
+      </article>
+    </div>
+
+    <div class="harapan-box">
+      <span class="harapan-kicker">UNTUK TAHUN BERIKUTNYA</span>
+      <h2>Harapan ke depannya</h2>
+      <p>Tulis satu hal yang ingin kamu bawa, capai, atau rasakan di tahun berikutnya.</p>
+      <textarea id="harapan" maxlength="800" placeholder="Tulis harapanmu di sini..."></textarea>
+      <div class="harapan-count"><span id="harapanCount">0</span>/800</div>
+    </div>
+
     <p id="dari"></p>
   </div>
   <svg class="kilau" viewBox="-60 -60 120 120" aria-hidden="true">
@@ -446,6 +559,12 @@ const CONFIG = {
     "Goyangkan sampai tutup kadonya terbuka."
   ],
   kataHadiah: "Tulis kata-katamu di sini.\nBoleh panjang, boleh beberapa baris.",
+  cerita: [
+    "Tulis cerita untuk foto pertama di sini.",
+    "Tulis cerita untuk foto kedua di sini.",
+    "Tulis cerita untuk foto ketiga di sini."
+  ],
+  harapanPlaceholder: "Tulis harapanmu di sini...",
 
   lagu1: "folder/lagu1.mp3",
   video: "folder/video.mp4",
@@ -513,12 +632,24 @@ $('#vid').addEventListener('error', () => console.warn('Gagal memuat video:', $(
 $('#vid').load();
 C.langkah.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('#langkah').append(li); });
 C.foto.slice(0, 3).forEach((src, i) => {
-  const f = document.createElement('figure'), im = new Image();
-  f.className = 'f f' + (i + 1); im.alt = ''; im.src = src;
-  im.onerror = () => f.classList.add('kosong');
-  f.append(im); $('#fotos').append(f);
+  const im = document.querySelector('#foto' + (i + 1));
+  if (!im) return;
+  im.src = src;
+  im.onerror = () => { im.closest('.memory-photo')?.classList.add('kosong'); };
 });
-$('#kata').textContent = C.kataHadiah;
+const cerita = Array.isArray(C.cerita) ? C.cerita : [];
+['cerita1','cerita2','cerita3'].forEach((id, i) => {
+  const el = $('#' + id);
+  if (el) el.textContent = cerita[i] || C.kataHadiah;
+});
+const harapan = $('#harapan');
+const harapanCount = $('#harapanCount');
+if (harapan) {
+  harapan.placeholder = C.harapanPlaceholder || harapan.placeholder;
+  harapan.addEventListener('input', () => {
+    if (harapanCount) harapanCount.textContent = harapan.value.length;
+  });
+}
 $('#dari').textContent = C.dari ? 'Dari ' + C.dari : '';
 
 /* fireworks + confetti: birthday atmosphere without external libraries */
