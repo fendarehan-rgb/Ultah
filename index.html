@@ -466,7 +466,9 @@ const CONFIG = {
   lagu1: "folder/lagu1.mp3",
   video: "folder/video.mp4",
   lagu2: "folder/lagu2.mp3",
-  foto: ["folder/foto1.jpg", "folder/foto2.jpg", "folder/foto3.jpg"]
+  foto: ["folder/foto1.jpg", "folder/foto2.jpg", "folder/foto3.jpg"],
+  // Ganti setelah Worker Cloudflare dibuat/deploy.
+  wishesApi: "https://YOUR-WORKER-SUBDOMAIN.workers.dev/api/wishes"
 };
 /* ============================ selesai ============================ */
 
@@ -553,7 +555,7 @@ if (kirimHarapan) {
     kirimHarapan.disabled = true;
     if (harapanStatus) harapanStatus.textContent = 'Menyimpan harapan...';
     try {
-      const res = await fetch('https://ultah-future-wishes.<YOUR_SUBDOMAIN>.workers.dev/api/wishes', {
+      const res = await fetch(C.wishesApi, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({wish: text})
