@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;ba
 h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08}
 #scene{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s ease}
 #scene svg{width:100%;height:100%;display:block}
-#h0.aktif~#scene,#h2.aktif~#scene,#h3.aktif~#scene{opacity:1}
+#hb.aktif~#scene,#h0.aktif~#scene,#h2.aktif~#scene,#h3.aktif~#scene{opacity:1}
 #h3.reveal~#scene{opacity:0}
 .bintang{animation:kedip 3.6s ease-in-out infinite}
 @keyframes kedip{0%,100%{opacity:.25}50%{opacity:.9}}
@@ -33,6 +33,9 @@ h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.
 @keyframes kelip-jalan{0%,100%{opacity:.15;transform:translate(0,0)}25%{opacity:.85}50%{opacity:.3;transform:translate(10px,-18px)}75%{opacity:.8}}
 .hal{position:fixed;inset:0;display:none;flex-direction:column;padding:max(28px,env(safe-area-inset-top)) 28px max(28px,env(safe-area-inset-bottom));height:100vh;height:100dvh}
 .hal.aktif{display:flex}
+#hb.aktif{flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+#hbSub{color:rgba(244,234,210,.75);font:500 13px/1.4 Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:0;max-width:26ch;position:relative;z-index:2}
+#hb .btn{z-index:2}
 body{background:radial-gradient(90% 65% at 50% 8%,#2a315f 0%,#171d3a 42%,var(--navy) 78%) no-repeat var(--navy)}
 #h0,#h1,#h2,#h3{background:none}
 #h0::before,#h1::before,#h2::before,#h3::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 20% 18%,rgba(244,234,210,.7) 0 1px,transparent 2px),radial-gradient(circle at 78% 23%,rgba(216,179,111,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle at 58% 72%,rgba(155,134,214,.65) 0 1px,transparent 2px);background-size:150px 170px,190px 210px,230px 190px;opacity:.35;animation:starDrift 16s linear infinite;}
@@ -256,7 +259,12 @@ li::before{content:counter(langkah);position:absolute;left:0;top:-1px;width:21px
 <div id="confetti" aria-hidden="true"></div>
 <div id="wipe"></div>
 
-<section class="hal aktif" id="h0">
+<section class="hal aktif" id="hb">
+  <p id="hbSub"></p>
+  <button class="btn" id="buka" type="button"></button>
+</section>
+
+<section class="hal" id="h0">
   <div class="party-lights" aria-hidden="true"></div>
   <div id="characterIntro" aria-label="Enam karakter pembuka"></div>
   <div id="charBubble" role="status" aria-live="polite"></div>
@@ -450,6 +458,8 @@ const CONFIG = {
     "Selamat ulang tahun! Semoga nanti dapat aku ya waktu spin😹😹."
   ],
   mulai: "Ketuk untuk mulai",
+  pembuka: "Ketuk untuk membuka",   // tombol di halaman pembuka (layar penuh + lagu 1)
+  pembukaKecil: "Aktifkan layar penuh dan musik",
   petunjuk: "Ketuk kadonya",
   judul: "Selamat ulang tahun,",
   ucapan: "selamat ulang tahun zidan hahahaha .",
@@ -519,6 +529,7 @@ $('#g1').innerHTML = tg.split('__ID__').join('a'); $('#g3').innerHTML = tg.split
 
 $('#introT').textContent = C.intro;
 $('#mulai').textContent = C.mulai;
+$('#buka').textContent = C.pembuka; $('#hbSub').textContent = C.pembukaKecil;
 $('#hint').textContent = C.petunjuk;
 $('#h1t').textContent = C.judul + ' ' + C.nama;
 const kata = C.ucapan.split(/\s+/);
@@ -594,7 +605,7 @@ function pindah(n) {
   if (sibuk) return; sibuk = true;
   const w = $('#wipe'), ez = 'cubic-bezier(.7,0,.3,1)';
   w.style.pointerEvents = 'auto';
-  if(charBox && !charBox.classList.contains('vanish')) charBox.classList.add('vanish');
+  if(n !== 0 && charBox && !charBox.classList.contains('vanish')) charBox.classList.add('vanish');
   if(bubble) bubble.classList.remove('on');
   w.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: 420, easing: ez, fill: 'forwards' }).onfinish = () => {
     document.querySelector('.hal.aktif').classList.remove('aktif');
@@ -615,6 +626,12 @@ function layarPenuh() {
 }
 /* browser hanya mengizinkan layar penuh setelah sentuhan pertama: pakai sentuhan pertama di mana saja */
 addEventListener('pointerdown', layarPenuh, { once: true, capture: true });
+/* halaman pembuka: sentuhan ini mengaktifkan layar penuh dan memulai lagu 1 */
+$('#buka').onclick = () => {
+  layarPenuh();
+  a1.volume = 1; a1.play().catch(() => {});
+  pindah(0);
+};
 $('#mulai').onclick = () => {
   layarPenuh();
   pindah(1);
