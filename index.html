@@ -482,6 +482,8 @@ const CONFIG = {
 };
 /* ============================ selesai ============================ */
 
+/* Dipakai platform pembuat ucapan: Worker menyisipkan window.ORDER_CONFIG berisi data pesanan. Kosong pada halaman biasa. */
+if (window.ORDER_CONFIG) Object.assign(CONFIG, window.ORDER_CONFIG);
 const $ = s => document.querySelector(s), C = CONFIG;
 const mediaUrl = p => new URL(p, document.baseURI).href;
 const charBox = $('#characterIntro');
