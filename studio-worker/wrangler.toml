@@ -1,0 +1,19 @@
+name = "ultah-studio"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Alamat GitHub Pages tempat template dan halaman /buat/ berada (tanpa garis miring di akhir)
+PAGES_BASE = "https://fendarehan-rgb.github.io/Ultah"
+# Origin yang boleh memanggil API dari browser (pisahkan dengan koma)
+ALLOWED_ORIGINS = "https://fendarehan-rgb.github.io"
+
+# Penyimpanan data pesanan, slug, dan harapan.
+# Wrangler 4 membuatkan KV dan R2 otomatis saat pertama deploy kalau id tidak diisi.
+[[kv_namespaces]]
+binding = "DB"
+
+# Penyimpanan foto, lagu, dan video.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "ultah-studio-media"
