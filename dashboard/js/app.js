@@ -32,7 +32,7 @@ function confess(ok){var r=$('#confess-result');r.hidden=!ok;$('#confess-actions
 function step(n){[1,2,3].forEach(function(i){$('#order-step-'+i).hidden=i!==n})}
 function validate(){var w=phone($('#f-whatsapp').value);if(!$('#f-sender').value.trim()){error('Nama pengirim belum diisi.','f-sender');return false}if(!$('#f-recipient').value.trim()){error('Nama penerima belum diisi.','f-recipient');return false}if(!w){error('Nomor WhatsApp tidak valid.','f-whatsapp');return false}error('');return true}
 function error(m,id){$('#form-error').textContent=m;$$('.input').forEach(function(e){e.removeAttribute('aria-invalid')});if(id){$('#'+id).setAttribute('aria-invalid','true');$('#'+id).focus()}}
-async const MEDIA_SPECS=[
+const MEDIA_SPECS=[
 {slot:'foto1',kind:'image',label:'Foto 1',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
 {slot:'foto2',kind:'image',label:'Foto 2',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
 {slot:'foto3',kind:'image',label:'Foto 3',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
