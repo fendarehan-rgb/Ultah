@@ -36,8 +36,8 @@ export const TEMPLATES = [
     nama: 'Malam Berbintang',
     deskripsi: 'Langit malam, kado yang dibuka dengan goyangan HP, lalu video dan foto.',
     harga: 15000,
-    path: '/index.html',          // halaman template di GitHub Pages
-    contoh: '/index.html',
+    path: '/templates/malam-berbintang/index.html',          // halaman template di GitHub Pages
+    contoh: '/templates/malam-berbintang/index.html',
     gambar: 'img/malam-berbintang.jpg',
     base: { tampilkanKarakter: false, karakter: [] }
   },
