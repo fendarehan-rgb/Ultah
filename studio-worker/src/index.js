@@ -116,7 +116,16 @@ async function unggahMedia(req, env, id, slot) {
   const len = Number(req.headers.get('Content-Length'));
   if (!len) return json({ error: 'File kosong atau ukuran tidak diketahui.' }, 411, req, env);
   if (len > LIMITS[kind]) return json({ error: `File terlalu besar (maks ${Math.round(LIMITS[kind] / 1048576)} MB).` }, 413, req, env);
-  await env.MEDIA.put(`o/${id}/${slot}`, req.body, { httpMetadata: { contentType: type } });
+  const storageUrl = supabaseObjectUrl(env, `o/${id}/${slot}`);
+  const up = await fetch(storageUrl, {
+    method: 'POST',
+    headers: { 'apikey': env.SUPABASE_PUBLISHABLE_KEY, 'Authorization': `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}`, 'Content-Type': type, 'x-upsert': 'true' },
+    body: req.body
+  });
+  if (!up.ok) {
+    console.error('Supabase Storage upload failed:', await up.text());
+    return json({ error: 'Gagal menyimpan media.' }, 502, req, env);
+  }
   return json({ ok: true, slot }, 200, req, env);
 }
 
@@ -127,7 +136,13 @@ async function bayar(req, env, id, origin) {
   if (o.status === 'paid') return json(hasil(o, origin), 200, req, env);   // idempoten
 
   const missing = [];
-  for (const m of MEDIA) if (!(await env.MEDIA.head(`o/${id}/${m.slot}`))) missing.push(m.slot);
+  for (const m of MEDIA) {
+    const head = await fetch(supabaseObjectUrl(env, `o/${id}/${m.slot}`), {
+      method: 'HEAD',
+      headers: { 'apikey': env.SUPABASE_PUBLISHABLE_KEY, 'Authorization': `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}` }
+    });
+    if (!head.ok) missing.push(m.slot);
+  }
   if (missing.length) return json({ error: 'Masih ada file yang belum terunggah.', missing }, 400, req, env);
 
   let body = {}; try { body = await req.json(); } catch {}
@@ -177,25 +192,30 @@ async function halamanUcapan(req, env, slug, origin) {
 /* ---------- media dari R2 (mendukung Range untuk video/audio) ---------- */
 async function mediaFile(req, env, id, slot) {
   if (!ID_RE.test(id) || !SLOTS.has(slot)) return new Response('Not found', { status: 404 });
-  const range = req.headers.get('Range');
-  let obj;
-  try { obj = await env.MEDIA.get(`o/${id}/${slot}`, range ? { range: req.headers } : undefined); }
-  catch { return new Response('Range tidak valid', { status: 416 }); }
-  if (!obj) return new Response('Not found', { status: 404 });
-  const h = new Headers(); obj.writeHttpMetadata(h);
-  h.set('ETag', obj.httpEtag); h.set('Accept-Ranges', 'bytes');
+  const h = new Headers();
   h.set('Cache-Control', 'public, max-age=31536000, immutable');
   h.set('X-Content-Type-Options', 'nosniff');
-  h.set('Access-Control-Allow-Origin', '*'); h.set('Cross-Origin-Resource-Policy', 'cross-origin');
-  let status = 200;
-  if (range && obj.range) {
-    status = 206;
-    const r = obj.range, suffix = typeof r.suffix === 'number';
-    const start = suffix ? obj.size - r.suffix : (r.offset ?? 0);
-    const end = suffix ? obj.size - 1 : start + (r.length ?? obj.size - start) - 1;
-    h.set('Content-Range', `bytes ${start}-${end}/${obj.size}`); h.set('Content-Length', String(end - start + 1));
-  } else h.set('Content-Length', String(obj.size));
-  return new Response(obj.body, { status, headers: h });
+  h.set('Access-Control-Allow-Origin', '*');
+  h.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  const headers = new Headers();
+  const range = req.headers.get('Range');
+  if (range) headers.set('Range', range);
+  const res = await fetch(supabaseObjectUrl(env, `o/${id}/${slot}`), { headers });
+  if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502, headers: h });
+  for (const [k, v] of res.headers) h.set(k, v);
+  h.set('Cache-Control', 'public, max-age=31536000, immutable');
+  return new Response(res.body, { status: res.status, headers: h });
+}
+
+function supabaseObjectUrl(env, path) {
+  return `${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_MEDIA_BUCKET}/${path}`;
+}
+
+async function supabaseRest(env, path, init = {}) {
+  const headers = new Headers(init.headers || {});
+  headers.set('apikey', env.SUPABASE_PUBLISHABLE_KEY);
+  headers.set('Authorization', `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}`);
+  return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
 }
 
 /* ---------- harapan untuk masa depan, per pesanan ---------- */
@@ -208,10 +228,23 @@ async function kirimHarapan(req, env, slug) {
   const wish = typeof body?.wish === 'string' ? body.wish.trim() : '';
   if (!wish) return json({ error: 'Harapan masih kosong.' }, 400, req, env);
   if (wish.length > 800) return json({ error: 'Harapan maksimal 800 karakter.' }, 400, req, env);
-  const existing = await env.DB.list({ prefix: `wish:${id}:`, limit: MAX_WISHES + 1 });
-  if (existing.keys.length >= MAX_WISHES) return json({ error: 'Kotak harapan sudah penuh.' }, 429, req, env);
-  const at = Date.now();
-  await env.DB.put(`wish:${id}:${String(at).padStart(14, '0')}-${randomHex(3)}`, JSON.stringify({ wish, at }));
+  const existingRes = await supabaseRest(env, `wishes?select=id&slug=eq.${encodeURIComponent(slug)}&limit=${MAX_WISHES + 1}`);
+  if (!existingRes.ok) {
+    console.error('Supabase wishes count failed:', await existingRes.text());
+    return json({ error: 'Gagal menyimpan harapan.' }, 502, req, env);
+  }
+  const existing = await existingRes.json();
+  if (existing.length >= MAX_WISHES) return json({ error: 'Kotak harapan sudah penuh.' }, 429, req, env);
+  const at = new Date().toISOString();
+  const ins = await supabaseRest(env, 'wishes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ wish, slug, delivery_date: '2027-12-13', created_at: at })
+  });
+  if (!ins.ok) {
+    console.error('Supabase wish insert failed:', await ins.text());
+    return json({ error: 'Gagal menyimpan harapan.' }, 502, req, env);
+  }
   return json({ ok: true }, 201, req, env);
 }
 
@@ -219,8 +252,11 @@ async function daftarHarapan(req, env, id, url) {
   const o = await getOrder(env, id);
   const token = req.headers.get('X-Manage-Token') || url.searchParams.get('token') || '';
   if (!o || o.status !== 'paid' || !o.manageToken || token !== o.manageToken) return json({ error: 'Tidak diizinkan.' }, 403, req, env);
-  const list = await env.DB.list({ prefix: `wish:${id}:`, limit: MAX_WISHES });
-  const wishes = [];
-  for (const k of list.keys) { const v = await env.DB.get(k.name, 'json'); if (v) wishes.push(v); }
-  return json({ wishes }, 200, req, env);
+  const slug = o.slug;
+  const res = await supabaseRest(env, `wishes?select=wish,created_at,delivery_date&slug=eq.${encodeURIComponent(slug)}&order=created_at.desc&limit=${MAX_WISHES}`);
+  if (!res.ok) {
+    console.error('Supabase wishes list failed:', await res.text());
+    return json({ error: 'Gagal mengambil harapan.' }, 502, req, env);
+  }
+  return json({ wishes: await res.json() }, 200, req, env);
 }
