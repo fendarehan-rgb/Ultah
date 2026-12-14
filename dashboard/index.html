@@ -18,7 +18,7 @@
   <header class="site-header"><div class="wrap head-bar">
     <a class="brand" href="#top">Sampaikan</a>
     <nav class="nav" aria-label="Menu utama">
-      <a href="#cara-kerja">Cara kerja</a><a href="#katalog">Template</a><a href="#demo">Demo</a><a href="#harga">Harga</a><a href="#faq">FAQ</a>
+      <a href="#cara-kerja">Cara kerja</a><a href="#katalog">Template</a><a href="#editor">Editor</a><a href="#harga">Harga</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-solid btn-sm" href="#pesan">Pesan</a>
   </div></header>
@@ -26,7 +26,7 @@
     <section class="hero"><div class="wrap hero-grid"><div>
       <h1>Ucapanmu jadi website kecil yang dibuka lewat satu link.</h1>
       <p class="lead">Pilih template untuk ulang tahun, anniversary, confession, atau wisuda. Kamu kirim teks, foto, dan request lagu. Kami yang membuatnya, lalu kamu bagikan linknya lewat WhatsApp.</p>
-      <div class="row"><a class="btn btn-solid" href="#katalog">Lihat template</a><a class="btn btn-line" href="#demo">Coba demo</a></div>
+      <div class="row"><a class="btn btn-solid" href="#katalog">Lihat template</a><a class="btn btn-line" href="#editor">Atur template</a></div>
       <p class="fine">Selesai 6–24 jam setelah data dan pembayaran dikonfirmasi. Teks dan foto bisa direvisi sebelum link dibagikan.</p>
     </div><figure class="letter">
       <figcaption class="letter-url"><span data-bind="domain">sampaikan.id</span>/nadira</figcaption>
@@ -34,17 +34,25 @@
       <p class="letter-from">Raka</p><p class="letter-note">Contoh isi ucapan anniversary.</p>
     </figure></div></section>
     <section class="section section-alt" id="cara-kerja"><div class="wrap"><div class="section-head"><h2>Cara kerjanya</h2><p>Kamu tidak perlu paham desain atau coding. Yang kamu siapkan hanya isi ucapannya.</p></div>
-      <ol class="steps"><li><strong>Pilih template dan paket</strong><span>Lihat katalog, coba demonya, lalu pilih yang paling cocok.</span></li><li><strong>Isi nama, ucapan, dan request lagu</strong><span>Foto bisa dikirim belakangan lewat WhatsApp.</span></li><li><strong>Bayar lewat transfer, QRIS, atau e-wallet</strong><span>Invoice dibuat langsung setelah kamu memilih metode.</span></li><li><strong>Kirim bukti bayar dan foto ke WhatsApp admin</strong><span>Detail pesananmu sudah terisi otomatis di chat.</span></li><li><strong>Terima link dan bagikan</strong><span>Dibuka dari WhatsApp, Instagram, atau browser apa saja.</span></li></ol>
+      <ol class="steps"><li><strong>Pilih template dan paket</strong><span>Lihat katalog, coba demonya, lalu pilih yang paling cocok.</span></li><li><strong>Isi template secara langsung</strong><span>Atur nama, ucapan, dan foto sambil melihat posisi tampilannya.</span></li><li><strong>Bayar lewat transfer, QRIS, atau e-wallet</strong><span>Invoice dibuat langsung setelah kamu memilih metode.</span></li><li><strong>Kirim bukti bayar dan foto ke WhatsApp admin</strong><span>Detail pesananmu sudah terisi otomatis di chat.</span></li><li><strong>Terima link dan bagikan</strong><span>Dibuka dari WhatsApp, Instagram, atau browser apa saja.</span></li></ol>
     </div></section>
     <section class="section" id="katalog"><div class="wrap"><div class="section-head"><h2>Template</h2><p>Pilih sesuai momennya. Semua template nyaman dibuka di layar HP.</p></div><div class="row chips" id="chips"></div><div class="grid grid-tpl" id="template-grid" aria-live="polite"></div></div></section>
-    <section class="section section-alt" id="demo"><div class="wrap"><div class="section-head"><h2>Coba yang akan dilihat penerima</h2><p>Pilih mekanisme di bawah dan coba langsung. Ini pratinjau cara kerjanya, bukan tampilan lengkap template.</p></div>
-      <div class="row tabs" role="tablist" aria-label="Pilih demo"><button type="button" class="tab" role="tab" id="tab-candle" aria-controls="panel-candle" aria-selected="true" data-action="tab" data-tab="candle">Tiup lilin</button><button type="button" class="tab" role="tab" id="tab-envelope" aria-controls="panel-envelope" aria-selected="false" data-action="tab" data-tab="envelope">Buka amplop</button><button type="button" class="tab" role="tab" id="tab-confess" aria-controls="panel-confess" aria-selected="false" data-action="tab" data-tab="confess">Confession</button></div>
-      <div class="stage"><p class="stage-label" id="demo-label">Contoh: tiup lilin ulang tahun</p>
-        <div class="stage-center" id="panel-candle" role="tabpanel" aria-labelledby="tab-candle"><h3>Make a wish, lalu tiup lilinnya</h3><button type="button" class="cake on-dark" data-action="candle" aria-label="Tiup lilin"><span class="cake-in"><span class="flame" id="flame"></span><span class="wick"></span><span class="tier-1"></span><span class="tier-2">Happy Birthday</span></span></button><p class="stage-status" id="candle-status" aria-live="polite">Ketuk kue atau tombol di bawah untuk meniup lilin.</p><div class="secret" id="candle-secret" hidden><p>Selamat ulang tahun! Semoga tahun ini membawa lebih banyak alasan untuk tersenyum, dan semua impianmu terwujud satu per satu.</p></div><button type="button" class="btn btn-solid" id="candle-btn" data-action="candle">Tiup lilin</button></div>
-        <div class="stage-center" id="panel-envelope" role="tabpanel" aria-labelledby="tab-envelope" hidden><h3>Sebuah surat kecil untukmu</h3><div class="envelope" id="envelope"><div class="env-flap"><span>Segel Sampaikan</span></div><div class="env-letter"><p class="env-date" id="env-date"></p><p class="env-text">Terima kasih sudah hadir dan bertahan sejauh ini. Di antara jutaan kebetulan di dunia, bertemu denganmu adalah hal terbaik yang pernah kusyukuri.</p><p class="env-from">Selamanya milikmu</p></div></div><button type="button" class="btn btn-solid" id="envelope-btn" data-action="envelope">Buka segel surat</button></div>
-        <div class="stage-center" id="panel-confess" role="tabpanel" aria-labelledby="tab-confess" hidden><div class="confess on-dark"><h3>Setelah sekian lama dekat, mau nggak kamu jadi pasanganku?</h3><div class="confess-actions" id="confess-actions"><button type="button" class="btn btn-solid" data-action="confess-yes">Mau banget</button><button type="button" class="btn" id="confess-no">Nggak dulu</button></div><div class="confess-result" id="confess-result" hidden><p><strong>Jawabannya: mau.</strong> Di versi asli, jawaban ini bisa dikirim ke WhatsApp pengirim lewat satu tombol.</p><button type="button" class="btn btn-sm" data-action="confess-reset">Ulangi demo</button></div></div></div>
-      </div></div></section>
-    <section class="section" id="harga"><div class="wrap"><div class="section-head"><h2>Paket dan harga</h2><p>Sekali bayar, tanpa langganan bulanan. Semua paket sudah termasuk link yang siap dibagikan.</p></div><div class="grid grid-pkg" id="package-grid"></div></div></section>
+    <section class="section section-alt" id="editor"><div class="wrap"><div class="section-head"><h2>Atur isi langsung di template</h2><p>Pilih template, lalu isi foto dan tulisan sambil melihat posisi aslinya. Jadi kamu tahu foto mana muncul di mana dan tulisan mana muncul di bagian mana.</p></div>
+  <div class="editor-grid">
+    <div class="editor-preview panel">
+      <div class="editor-preview-head"><div><strong id="editor-template-name">Malam Berbintang</strong><span id="editor-template-note">Pratinjau versi penerima</span></div><span class="editor-live">LIVE</span></div>
+      <div class="editor-frame-wrap"><iframe id="template-editor-frame" title="Pratinjau template Sampaikan" loading="lazy"></iframe></div>
+      <p class="editor-tip">💡 Klik foto di pratinjau untuk memilih file. Untuk tulisan, pilih bagian teks di panel kanan lalu ketik. Perubahan langsung terlihat di template.</p>
+    </div>
+    <div class="editor-panel panel">
+      <div class="editor-panel-head"><h3>Isi yang tampil di template</h3><p class="fine">Semua ini akan ikut tersimpan sebagai data pesanan.</p></div>
+      <div id="editor-fields"></div>
+      <div class="editor-media-head"><h3>Foto di posisi template</h3><p class="fine">Setiap slot diberi lokasi supaya tidak tertukar.</p></div>
+      <div id="editor-media"></div>
+    </div>
+  </div>
+</div></section>
+<section class="section" id="harga"><div class="wrap"><div class="section-head"><h2>Paket dan harga</h2><p>Sekali bayar, tanpa langganan bulanan. Semua paket sudah termasuk link yang siap dibagikan.</p></div><div class="grid grid-pkg" id="package-grid"></div></div></section>
     <section class="section section-alt" id="pesan"><div class="wrap"><div class="section-head"><h2>Pesan website ucapanmu</h2><p>Isi detailnya, pilih cara bayar, lalu kirim invoice ke admin lewat WhatsApp.</p></div>
       <div class="order-grid"><div class="panel"><ol class="progress" id="progress" aria-label="Langkah pemesanan"><li aria-current="step">1. Data</li><li>2. Pembayaran</li><li>3. Invoice</li></ol>
         <form id="order-form" novalidate><div id="order-step-1"><h3>Detail website ucapan</h3><p class="fine" style="margin-bottom:1rem">Kolom bertanda * wajib diisi.</p>
@@ -53,14 +61,9 @@
           <div class="field-2"><label class="field"><span class="lbl">No. WhatsApp kamu *</span><input id="f-whatsapp" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxxx"></label><label class="field"><span class="lbl">Tanggal momen</span><input id="f-date" class="input" type="date"></label></div>
           <label class="field"><span class="lbl">Link yang diinginkan</span><span class="slug"><span><span data-bind="domain">sampaikan.id</span>/</span><input id="f-slug" class="input" type="text" autocomplete="off" autocapitalize="none" placeholder="nadira"></span><small>Huruf kecil, angka, dan strip. Admin akan mengecek apakah masih tersedia.</small></label>
           <label class="field"><span class="lbl">Lagu latar</span><input id="f-song" class="input" type="text" autocomplete="off" placeholder="Judul lagu atau link"></label>
-          <label class="field"><span class="lbl">Isi surat atau ucapan utama</span><textarea id="f-message" class="input" rows="4" maxlength="1200" placeholder="Tulis ucapanmu di sini. Foto dikirim nanti lewat WhatsApp."></textarea></label>
+          <div class="editor-order-note"><strong>Isi template</strong><span>Nama, ucapan, dan foto sudah diatur di bagian <a href="#editor">Editor template</a> di atas.</span></div>
           <fieldset style="border:0;margin:0 0 .5rem;padding:0"><legend style="font-size:.875rem;font-weight:700;margin-bottom:.5rem;padding:0">Tambahan (opsional)</legend><div id="addons"></div></fieldset>
-          <fieldset class="media-upload" style="border:0;margin:1rem 0 0;padding:1rem;border:1px solid var(--line,#ddd);border-radius:14px">
-            <legend style="font-size:.875rem;font-weight:700;padding:0 .35rem">Media website (opsional)</legend>
-            <p class="fine" style="margin:.25rem 0 .75rem">Upload sekarang kalau sudah siap. Kalau belum, bisa dikirim kemudian lewat WhatsApp admin.</p>
-            <div id="media-fields"></div>
-            <p class="fine" id="media-status" aria-live="polite"></p>
-          </fieldset>
+          
 
           <p class="form-error" id="form-error" role="alert"></p><div class="actions"><p class="total-inline">Total: <b class="js-total">Rp 0</b></p><button type="button" class="btn btn-solid" data-action="to-2">Lanjut ke pembayaran</button></div>
         </div>
