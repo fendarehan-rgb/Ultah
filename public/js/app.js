@@ -32,7 +32,7 @@ function confess(ok){var r=$('#confess-result');r.hidden=!ok;$('#confess-actions
 function step(n){[1,2,3].forEach(function(i){$('#order-step-'+i).hidden=i!==n})}
 function validate(){var w=phone($('#f-whatsapp').value);if(!$('#f-sender').value.trim()){error('Nama pengirim belum diisi.','f-sender');return false}if(!$('#f-recipient').value.trim()){error('Nama penerima belum diisi.','f-recipient');return false}if(!w){error('Nomor WhatsApp tidak valid.','f-whatsapp');return false}error('');return true}
 function error(m,id){$('#form-error').textContent=m;$$('.input').forEach(function(e){e.removeAttribute('aria-invalid')});if(id){$('#'+id).setAttribute('aria-invalid','true');$('#'+id).focus()}}
-async const MEDIA_SPECS=[
+const MEDIA_SPECS=[
 {slot:'foto1',kind:'image',label:'Foto 1',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
 {slot:'foto2',kind:'image',label:'Foto 2',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
 {slot:'foto3',kind:'image',label:'Foto 3',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
@@ -55,8 +55,8 @@ if(file.type&&types.indexOf(file.type)<0)return spec.label+' memiliki format yan
 return'';
 }
 async function uploadMedia(orderId){
-var files=$('.media-file').map(function(input){
-return {input:input,spec:find(MEDIA_SPECS,input.getAttribute('data-slot')),file:input.files&&input.files[0]}
+var files=$$('.media-file').map(function(input){
+return {input:input,spec:MEDIA_SPECS.filter(function(m){return m.slot===input.getAttribute('data-slot')})[0],file:input.files&&input.files[0]}
 }).filter(function(x){return!!x.file});
 if(!files.length)return;
 var status=$('#media-status'),uploaded=0;
@@ -76,7 +76,7 @@ status.textContent='Media terunggah '+uploaded+'/'+files.length+'.';
 }
 status.textContent='Media terunggah '+uploaded+'/'+files.length+'.';
 }
-function invoice(){
+async function invoice(){
 if(!validate())return;
 var a=methods(),chosen=find(a,state.method),t=find(C.templates,state.templateId),p=find(C.packages,state.packageId),adds=checked().map(function(x){return x.name}),recipient=$('#f-recipient').value.trim();
 var o={invoiceNo:'',sender:$('#f-sender').value.trim(),recipient:recipient,whatsapp:phone($('#f-whatsapp').value),slug:slugify($('#f-slug').value)||slugify(recipient)||'untuk-kamu',momentDate:$('#f-date').value||'Fleksibel',song:$('#f-song').value||'Pilihan admin',message:$('#f-message').value.trim(),templateName:t.name,packageName:p.name,addons:adds.length?adds.join(', '):'Tidak ada',paymentLabel:chosen?chosen.label:'-',total:total()};
