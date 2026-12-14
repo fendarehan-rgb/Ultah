@@ -1,4 +1,4 @@
-# ultah-studio (Worker pembuat ucapan)
+# sampaikan (Worker pembuat ucapan)
 
 Backend untuk halaman `/buat/`: menerima pesanan, menyimpan foto/lagu/video di R2, data pesanan di KV,
 menjalankan pembayaran **simulasi**, lalu menyajikan hasilnya di `https://<worker>/u/<nama-penerima>`.
@@ -21,9 +21,9 @@ npx wrangler login
 npx wrangler deploy      # KV dan bucket R2 dibuatkan otomatis
 ```
 
-Setelah deploy, Wrangler menampilkan alamat Worker. Kalau berbeda dari
-`https://ultah-studio.fendarehan-ultah.workers.dev`, ubah `CONFIG.api` di `buat/index.html`, lalu push.
-Halaman pembuat ada di `https://fendarehan-rgb.github.io/Ultah/buat/`.
+Alamat Worker (`https://sampaikan.fendarehan-ultah.workers.dev`) langsung menampilkan menu pembuat ucapan.
+Isi halamannya diambil dari GitHub Pages (`/buat/`), jadi mengubah `buat/index.html` cukup lewat push, tanpa deploy ulang Worker.
+Kalau nama atau alamat Worker berubah, sesuaikan `name` di `wrangler.toml` dan `CONFIG.api` di `buat/index.html`.
 
 Pengaturan di `wrangler.toml`: `PAGES_BASE` (alamat GitHub Pages) dan `ALLOWED_ORIGINS` (siapa yang boleh memanggil API).
 
