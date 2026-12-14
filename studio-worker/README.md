@@ -13,19 +13,20 @@ menjalankan pembayaran **simulasi**, lalu menyajikan hasilnya di `https://<worke
 7. Harapan penerima: `POST /api/s/:slug/wish`; pemilik membacanya lewat `GET /api/orders/:id/wishes` + token.
 
 ## Deploy pertama kali
-Butuh akun Cloudflare dengan **R2 sudah diaktifkan** (Dashboard → R2).
+Butuh akun Cloudflare dengan **R2 sudah diaktifkan** (Dashboard → R2) dan bucket `ultah-studio-media`.
+KV sudah dibuat (`sampaikan-db`, id-nya ada di `wrangler.toml`).
+Kalau Worker dibangun otomatis dari Git (Workers Builds), cukup push: deploy berjalan sendiri.
 
 ```bash
-cd studio-worker
 npx wrangler login
-npx wrangler deploy      # KV dan bucket R2 dibuatkan otomatis
+npx wrangler deploy      # dijalankan dari akar repo; konfigurasinya di wrangler.toml
 ```
 
 Alamat Worker (`https://sampaikan.fendarehan-ultah.workers.dev`) langsung menampilkan menu pembuat ucapan.
 Isi halamannya diambil dari GitHub Pages (`/buat/`), jadi mengubah `buat/index.html` cukup lewat push, tanpa deploy ulang Worker.
 Kalau nama atau alamat Worker berubah, sesuaikan `name` di `wrangler.toml` dan `CONFIG.api` di `buat/index.html`.
 
-Pengaturan di `wrangler.toml`: `PAGES_BASE` (alamat GitHub Pages) dan `ALLOWED_ORIGINS` (siapa yang boleh memanggil API).
+Pengaturan di `wrangler.toml` (akar repo): `PAGES_BASE` (alamat GitHub Pages) dan `ALLOWED_ORIGINS` (siapa yang boleh memanggil API).
 
 ## Uji lokal
 ```bash
