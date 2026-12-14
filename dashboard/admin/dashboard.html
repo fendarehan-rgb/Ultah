@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Sampaikan</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="admin-top"><div class="wrap"><a class="brand" href="../index.html">Sampaikan</a><a class="btn btn-line btn-sm" href="../index.html">Kembali ke situs</a></div></header>
+<main class="admin-main"><div class="wrap">
+<h1>Dashboard pesanan</h1><p class="fine">Tampilan contoh. Data pada dashboard ini masih statis.</p>
+<dl class="stats" id="stats"></dl>
+<div class="admin-cols">
+<section class="panel"><h2>Status pesanan</h2><ul class="bars" id="status-bars"></ul></section>
+<section class="panel"><div class="toolbar"><input id="search" class="input" type="search" placeholder="Cari invoice, nama, template"><select id="status" class="input"><option value="all">Semua status</option><option>Menunggu bayar</option><option>Diproses</option><option>Selesai</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Pelanggan</th><th>Template</th><th>Total</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div><p class="empty" id="empty" hidden>Tidak ada pesanan yang cocok.</p></section>
+</div></div></main>
+<script src="../js/admin.js"></script>
+</body>
+</html>
