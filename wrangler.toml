@@ -10,13 +10,12 @@ PAGES_BASE = "https://fendarehan-rgb.github.io/Ultah"
 # Origin yang boleh memanggil API dari browser (pisahkan dengan koma)
 ALLOWED_ORIGINS = "https://fendarehan-rgb.github.io"
 
-# Data pesanan, slug, dan harapan.
-[[kv_namespaces]]
-binding = "DB"
-id = "0e11bca7c72749989216fdd75d0d65f6"
-
-
 # Supabase (publishable key aman digunakan bersama RLS)
 SUPABASE_URL = "https://hdmsyozcprwxninxbyyb.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BVJiazNZV1HxpC6_udJDmA_Hpcxybzk"
 SUPABASE_MEDIA_BUCKET = "studio-media"
+
+# Data pesanan dan indeks slug (media dan harapan ada di Supabase).
+[[kv_namespaces]]
+binding = "DB"
+id = "0e11bca7c72749989216fdd75d0d65f6"
