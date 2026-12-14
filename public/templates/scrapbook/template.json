@@ -1,0 +1,10 @@
+{
+  "nama": "Scrapbook",
+  "kategori": "ulang-tahun",
+  "deskripsi": "Kertas kraft dan polaroid: gosok untuk membuka, amplop, kado, video, foto.",
+  "fitur": ["Gosok untuk membuka", "Amplop surat dan kado", "Video dan foto polaroid", "Kotak harapan untuk masa depan"],
+  "harga": 15000,
+  "warna": "#8B5A2B",
+  "urutan": 2,
+  "base": { "karakter": [] }
+}

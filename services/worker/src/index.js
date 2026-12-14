@@ -1,10 +1,10 @@
-import { TEMPLATES, MEDIA, SLOTS, LIMITS, ALLOWED_TYPES, FIELDS, getTemplate, publicTemplate, kindOf, validateFields, buildConfig } from './templates.js';
+import { loadTemplates, buildDemoConfig, MEDIA, SLOTS, LIMITS, ALLOWED_TYPES, FIELDS, getTemplate, publicTemplate, kindOf, validateFields, buildConfig } from './templates.js';
 import { settlePayment } from './payments.js';
 
 const PENDING_TTL = 60 * 60 * 24 * 7;           // pesanan yang tidak dibayar hangus setelah 7 hari
 const ID_RE = /^[a-f0-9]{32}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const RESERVED = new Set(['api', 'm', 'u', 'buat', 'admin', 'static', 'assets', 'favicon-ico', 'robots-txt']);
+const RESERVED = new Set(['api', 'm', 'u', 'c', 'demo', 'buat', 'admin', 'static', 'assets', 'favicon-ico', 'robots-txt']);
 const MAX_WISHES = 50;
 
 /* ---------- util ---------- */
@@ -86,12 +86,13 @@ async function route(req, env) {
   if (p === '/buat' && m === 'GET') return Response.redirect(origin + '/', 302);
 
   if (seg[0] === 'u' && seg.length === 2 && m === 'GET') return halamanUcapan(req, env, seg[1], origin);
+  if (seg[0] === 'c' && seg.length === 2 && m === 'GET') return halamanContoh(env, seg[1], origin);
   if (seg[0] === 'm' && seg.length === 3 && m === 'GET') return mediaFile(req, env, seg[1], seg[2]);
   if (seg[0] !== 'api') return json({ error: 'Tidak ditemukan.' }, 404, req, env);
 
   if (p === '/api/templates' && m === 'GET') {
     return json({
-      templates: TEMPLATES.map(t => publicTemplate(t, env.PAGES_BASE)),
+      templates: (await loadTemplates(env, origin)).map(publicTemplate),
       fields: FIELDS, media: MEDIA, limits: LIMITS, accept: ALLOWED_TYPES
     }, 200, req, env);
   }
@@ -107,7 +108,7 @@ async function route(req, env) {
 /* ---------- pesanan ---------- */
 async function buatPesanan(req, env) {
   let body; try { body = await req.json(); } catch { return json({ error: 'Data tidak valid.' }, 400, req, env); }
-  const tpl = getTemplate(body?.template);
+  const tpl = await getTemplate(env, new URL(req.url).origin, body?.template);
   if (!tpl) return json({ error: 'Template tidak ditemukan.' }, 400, req, env);
   const { values, errors } = validateFields(body.fields);
   if (Object.keys(errors).length) return json({ error: Object.values(errors)[0], errors }, 400, req, env);
@@ -155,7 +156,8 @@ async function unggahMedia(req, env, id, slot) {
 async function bayar(req, env, id, origin) {
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
-  const tpl = getTemplate(o.template);
+  const tpl = await getTemplate(env, origin, o.template);
+  if (!tpl) return json({ error: 'Template pesanan ini sudah tidak tersedia.' }, 409, req, env);
   if (o.status === 'paid') return json(hasil(o, origin), 200, req, env);   // idempoten
 
   let body = {};
@@ -201,10 +203,23 @@ async function halamanUcapan(req, env, slug, origin) {
   const id = await env.DB.get(`slug:${slug}`);
   const o = id && await getOrder(env, id);
   if (!o || o.status !== 'paid') return notFound();
-  const tpl = getTemplate(o.template);
+  const tpl = await getTemplate(env, origin, o.template);
+  if (!tpl) return notFound();
+  return sajikanTemplate(env, tpl, buildConfig(tpl, o, origin), origin);
+}
+
+/* ---------- halaman contoh: template + data dan media contoh (tombol "Coba demo") ---------- */
+async function halamanContoh(env, id, origin) {
+  if (!SLUG_RE.test(id)) return new Response('Template tidak ditemukan.', { status: 404 });
+  const tpl = await getTemplate(env, origin, id);
+  if (!tpl) return new Response('Template tidak ditemukan.', { status: 404 });
+  return sajikanTemplate(env, tpl, buildDemoConfig(tpl, origin), origin);
+}
+
+async function sajikanTemplate(env, tpl, config, origin) {
   const res = await env.ASSETS.fetch(new Request(origin + tpl.path));
   if (!res.ok) return new Response('Template sedang tidak tersedia.', { status: 502 });
-  const cfg = JSON.stringify(buildConfig(tpl, o, origin))
+  const cfg = JSON.stringify(config)
     .replace(/</g, '\\u003c').split(String.fromCharCode(0x2028)).join('\\u2028').split(String.fromCharCode(0x2029)).join('\\u2029');
   const inject = `<meta name="robots" content="noindex"><script>window.ORDER_CONFIG=${cfg};</script>`;
   const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
@@ -247,6 +262,7 @@ async function supabaseRest(env, path, init = {}) {
 
 /* ---------- harapan untuk masa depan, per pesanan ---------- */
 async function kirimHarapan(req, env, slug) {
+  if (slug === 'demo') return json({ ok: true, demo: true }, 201, req, env);   // halaman contoh: tidak disimpan
   if (!SLUG_RE.test(slug)) return json({ error: 'Tidak ditemukan.' }, 404, req, env);
   const id = await env.DB.get(`slug:${slug}`);
   const o = id && await getOrder(env, id);

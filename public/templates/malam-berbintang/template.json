@@ -1,0 +1,10 @@
+{
+  "nama": "Malam Berbintang",
+  "kategori": "ulang-tahun",
+  "deskripsi": "Langit malam, kado yang dibuka dengan goyangan HP, lalu video dan foto.",
+  "fitur": ["Kado dibuka dengan goyangan HP", "Lagu pembuka dan penutup", "Video ucapan", "Galeri foto"],
+  "harga": 15000,
+  "warna": "#161311",
+  "urutan": 1,
+  "base": { "tampilkanKarakter": false, "karakter": [] }
+}

@@ -30,37 +30,29 @@ export const FIELDS = [
   { key: 'kataHadiah', label: 'Pesan di akhir', type: 'textarea', max: 600, default: 'Terima kasih sudah jadi bagian dari ceritaku. Semoga semua harapanmu terwujud.' }
 ];
 
-export const TEMPLATES = [
-  {
-    id: 'malam-berbintang',
-    nama: 'Malam Berbintang',
-    deskripsi: 'Langit malam, kado yang dibuka dengan goyangan HP, lalu video dan foto.',
-    harga: 15000,
-    path: '/templates/malam-berbintang/index.html',          // halaman template di GitHub Pages
-    contoh: '/templates/malam-berbintang/index.html',
-    gambar: 'img/malam-berbintang.jpg',
-    base: { tampilkanKarakter: false, karakter: [] }
-  },
-  {
-    id: 'scrapbook',
-    nama: 'Scrapbook',
-    deskripsi: 'Kertas kraft dan polaroid: gosok untuk membuka, amplop, kado, video, foto.',
-    harga: 15000,
-    path: '/templates/scrapbook/index.html',
-    contoh: '/templates/scrapbook/index.html',
-    gambar: 'img/scrapbook.jpg',
-    base: { karakter: [] }
-  }
-];
-
-export const getTemplate = id => TEMPLATES.find(t => t.id === id) || null;
-
-export function publicTemplate(t, pagesBase) {
-  return {
-    id: t.id, nama: t.nama, deskripsi: t.deskripsi, harga: t.harga,
-    contohUrl: pagesBase + t.contoh, gambar: t.gambar
-  };
+/* ---------- template: dibaca dari public/templates/index.json (dibuat scripts/build-templates.mjs) ---------- */
+const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+let cache = { at: 0, list: [] };
+export async function loadTemplates(env, origin) {
+  if (cache.list.length && Date.now() - cache.at < 30000) return cache.list;
+  try {
+    const res = await env.ASSETS.fetch(new Request(origin + '/templates/index.json'));
+    if (res.ok) {
+      const j = await res.json();
+      const list = (j.templates || []).filter(t => t && ID_RE.test(t.id)).map(t => ({
+        ...t, path: `/templates/${t.id}/index.html`, harga: Number(t.harga) || 15000, base: t.base || {}, contoh: t.contoh || {}
+      }));
+      cache = { at: Date.now(), list };
+    }
+  } catch (e) { console.error('loadTemplates', e); }
+  return cache.list;
 }
+export const getTemplate = async (env, origin, id) => (await loadTemplates(env, origin)).find(t => t.id === id) || null;
+
+export const publicTemplate = t => ({
+  id: t.id, nama: t.nama, kategori: t.kategori, deskripsi: t.deskripsi, fitur: t.fitur || [],
+  harga: t.harga, warna: t.warna, contohUrl: `/c/${t.id}`
+});
 
 export const kindOf = slot => (MEDIA.find(m => m.slot === slot) || {}).kind || null;
 
@@ -90,5 +82,19 @@ export function buildConfig(tpl, order, origin) {
     video: url('video'),
     lagu2: url('lagu2'),
     wishesApi: `${origin}/api/s/${order.slug}/wish`
+  };
+}
+
+// Config untuk halaman contoh (/c/:id): data dan media contoh dari public/templates/_contoh/
+export function buildDemoConfig(tpl, origin) {
+  const m = `${origin}/templates/_contoh`;
+  const fields = {};
+  for (const f of FIELDS) fields[f.key] = f.default || '';
+  fields.nama = 'Nama Penerima'; fields.dari = 'Pengirim';
+  return {
+    ...tpl.base, ...fields, ...tpl.contoh,
+    foto: [1, 2, 3].map(i => `${m}/foto${i}.jpg`),
+    lagu1: `${m}/lagu1.mp3`, video: `${m}/video.mp4`, lagu2: `${m}/lagu2.mp3`,
+    wishesApi: `${origin}/api/s/demo/wish`
   };
 }

@@ -21,7 +21,11 @@ SUPABASE_MEDIA_BUCKET = "studio-media"
 binding = "DB"
 id = "0e11bca7c72749989216fdd75d0d65f6"
 
+# Membuat daftar template (public/templates/index.json) dari folder public/templates/*
+[build]
+command = "node scripts/build-templates.mjs"
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/u/*", "/m/*"]
+run_worker_first = ["/api/*", "/u/*", "/m/*", "/c/*"]
