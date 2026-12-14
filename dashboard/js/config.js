@@ -27,37 +27,37 @@ window.SAMPAIKAN = {
   ],
   templates: [
     {
-      id: 'tpl-birthday-velvet', name: 'Velvet Midnight Birthday',
+      id: 'tpl-birthday-velvet', backendId: 'malam-berbintang', name: 'Velvet Midnight Birthday',
       category: 'ulang-tahun', demo: 'candle', tone: '#161311',
       description: 'Tema gelap kecokelatan dengan tiup lilin interaktif, musik latar, dan galeri kenangan.',
       features: ['Tiup lilin interaktif', 'Musik latar pilihan', 'Galeri 10 foto polaroid', 'Ucapan rahasia setelah lilin padam']
     },
     {
-      id: 'tpl-anniv-letter', name: 'Dear My Forever',
+      id: 'tpl-anniv-letter', backendId: 'scrapbook', name: 'Dear My Forever',
       category: 'anniversary', demo: 'envelope', tone: '#5C3A21',
       description: 'Amplop surat digital bernuansa krem vintage, dengan timeline perjalanan dan hitung hari bersama.',
       features: ['Animasi buka amplop', 'Hitung hari bersama', 'Timeline momen spesial', 'Pemutar lagu']
     },
     {
-      id: 'tpl-confess-playful', name: 'Will You Be Mine?',
+      id: 'tpl-confess-playful', backendId: 'scrapbook', name: 'Will You Be Mine?',
       category: 'confession', demo: 'confess', tone: '#3B2313',
       description: 'Halaman untuk menyatakan perasaan. Tombol "Tidak" menghindar saat disentuh.',
       features: ['Tombol yang menghindar', 'Jawaban dikirim ke WhatsApp pengirim', 'Daftar alasan kenapa suka', 'Efek konfeti']
     },
     {
-      id: 'tpl-bday-scrapbook', name: 'Cream Espresso Scrapbook',
+      id: 'tpl-bday-scrapbook', backendId: 'scrapbook', name: 'Cream Espresso Scrapbook',
       category: 'ulang-tahun', demo: 'envelope', tone: '#8B5A2B',
       description: 'Desain jurnal hangat dengan catatan tulisan tangan, pemutar piringan hitam, dan pesan dari sahabat.',
       features: ['Layout jurnal dan polaroid', 'Animasi piringan hitam', 'Kotak harapan dan doa', 'Nyaman di layar HP']
     },
     {
-      id: 'tpl-grad-milestone', name: 'Golden Chapter Graduation',
+      id: 'tpl-grad-milestone', backendId: 'scrapbook', name: 'Golden Chapter Graduation',
       category: 'spesial', demo: 'envelope', tone: '#26211D',
       description: 'Untuk kelulusan, sidang skripsi, atau pencapaian karier. Halaman apresiasi bergaya editorial.',
       features: ['Kartu apresiasi gelar baru', 'Galeri perjalanan kuliah', 'Tombol kirim hadiah atau traktir', 'Link dengan nama wisudawan']
     },
     {
-      id: 'tpl-anniv-museum', name: 'Museum of Us',
+      id: 'tpl-anniv-museum', backendId: 'scrapbook', name: 'Museum of Us',
       category: 'anniversary', demo: 'envelope', tone: '#3B2313',
       description: 'Pameran kenangan berdua: foto dengan cerita di baliknya, voice note, dan kapsul waktu.',
       features: ['Pameran foto dan cerita', 'Voice note atau audio', 'Kapsul waktu terkunci', 'Revisi teks dan foto']
