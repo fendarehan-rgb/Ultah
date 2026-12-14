@@ -158,6 +158,9 @@ async function bayar(req, env, id, origin) {
   const tpl = getTemplate(o.template);
   if (o.status === 'paid') return json(hasil(o, origin), 200, req, env);   // idempoten
 
+  let body = {};
+  try { body = await req.json(); } catch {}
+  // Pembayaran diproses setelah semua media tersedia.
   const missing = [];
   for (const m of MEDIA) {
     const head = await fetch(supabaseObjectUrl(env, `o/${id}/${m.slot}`), {
@@ -168,7 +171,6 @@ async function bayar(req, env, id, origin) {
   }
   if (missing.length) return json({ error: 'Masih ada file yang belum terunggah.', missing }, 400, req, env);
 
-  let body = {}; try { body = await req.json(); } catch {}
   const pay = await settlePayment(env, o, tpl, body);
   if (pay.status !== 'paid') return json({ status: pay.status, paymentUrl: pay.paymentUrl || null }, 202, req, env);
 
