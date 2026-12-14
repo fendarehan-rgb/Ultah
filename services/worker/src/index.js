@@ -156,9 +156,9 @@ async function bayar(req, env, id, origin) {
 }
 const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${origin}/u/${o.slug}`, manageToken: o.manageToken, reference: o.payment?.reference });
 
-/* ---------- halaman utama: menu pembuat ucapan (file-nya di GitHub Pages /studio/builder/) ---------- */
+/* ---------- halaman utama: template utama dari GitHub Pages ---------- */
 async function halamanUtama(env, origin) {
-  const res = await fetch(`${env.PAGES_BASE}/studio/builder/`);
+  const res = await fetch(`${env.PAGES_BASE}/`);
   if (!res.ok) return new Response('Halaman sedang tidak tersedia.', { status: 502 });
   // <base> membuat qrcode.js dan gambar dimuat dari GitHub Pages; STUDIO_API mengarahkan API ke Worker ini.
   const inject = `<base href="${env.PAGES_BASE}/buat/"><script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
