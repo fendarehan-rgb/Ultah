@@ -55,6 +55,13 @@
           <label class="field"><span class="lbl">Lagu latar</span><input id="f-song" class="input" type="text" autocomplete="off" placeholder="Judul lagu atau link"></label>
           <label class="field"><span class="lbl">Isi surat atau ucapan utama</span><textarea id="f-message" class="input" rows="4" maxlength="1200" placeholder="Tulis ucapanmu di sini. Foto dikirim nanti lewat WhatsApp."></textarea></label>
           <fieldset style="border:0;margin:0 0 .5rem;padding:0"><legend style="font-size:.875rem;font-weight:700;margin-bottom:.5rem;padding:0">Tambahan (opsional)</legend><div id="addons"></div></fieldset>
+          <fieldset class="media-upload" style="border:0;margin:1rem 0 0;padding:1rem;border:1px solid var(--line,#ddd);border-radius:14px">
+            <legend style="font-size:.875rem;font-weight:700;padding:0 .35rem">Media website (opsional)</legend>
+            <p class="fine" style="margin:.25rem 0 .75rem">Upload sekarang kalau sudah siap. Kalau belum, bisa dikirim kemudian lewat WhatsApp admin.</p>
+            <div id="media-fields"></div>
+            <p class="fine" id="media-status" aria-live="polite"></p>
+          </fieldset>
+
           <p class="form-error" id="form-error" role="alert"></p><div class="actions"><p class="total-inline">Total: <b class="js-total">Rp 0</b></p><button type="button" class="btn btn-solid" data-action="to-2">Lanjut ke pembayaran</button></div>
         </div>
         <div id="order-step-2" hidden><h3>Pilih cara bayar</h3><div class="methods" id="methods"></div><div id="pay-panels"></div><div class="actions"><button type="button" class="btn btn-line" data-action="to-1">Kembali</button><button type="button" class="btn btn-solid" data-action="make-invoice">Buat invoice</button></div></div>
