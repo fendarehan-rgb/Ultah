@@ -186,15 +186,12 @@ const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${
 
 /* ---------- halaman utama: template utama dari GitHub Pages ---------- */
 async function halamanUtama(env, origin, openOrder = false) {
-  const res = await env.ASSETS.fetch(new Request(origin + "/"));
-  if (!res.ok) return new Response('Halaman sedang tidak tersedia.', { status: 502 });
-  const inject = `<script>window.STUDIO_API=${JSON.stringify(origin)};window.OPEN_ORDER=${openOrder ? 'true' : 'false'};</script>`;
-  const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
-  const h = new Headers(out.headers);
-  h.set('Content-Type', 'text/html; charset=utf-8'); h.set('Cache-Control', 'public, max-age=60'); h.delete('Content-Length');
-  return new Response(out.body, { status: 200, headers: h });
+  const html = storefrontHtml(origin, openOrder);
+  return new Response(html, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
 }
-
 /* ---------- halaman ucapan: template + data pesanan ---------- */
 async function halamanUcapan(req, env, slug, origin) {
   const html404 = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidak ditemukan</title>
