@@ -32,7 +32,51 @@ function confess(ok){var r=$('#confess-result');r.hidden=!ok;$('#confess-actions
 function step(n){[1,2,3].forEach(function(i){$('#order-step-'+i).hidden=i!==n})}
 function validate(){var w=phone($('#f-whatsapp').value);if(!$('#f-sender').value.trim()){error('Nama pengirim belum diisi.','f-sender');return false}if(!$('#f-recipient').value.trim()){error('Nama penerima belum diisi.','f-recipient');return false}if(!w){error('Nomor WhatsApp tidak valid.','f-whatsapp');return false}error('');return true}
 function error(m,id){$('#form-error').textContent=m;$$('.input').forEach(function(e){e.removeAttribute('aria-invalid')});if(id){$('#'+id).setAttribute('aria-invalid','true');$('#'+id).focus()}}
-async function invoice(){
+async const MEDIA_SPECS=[
+{slot:'foto1',kind:'image',label:'Foto 1',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
+{slot:'foto2',kind:'image',label:'Foto 2',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
+{slot:'foto3',kind:'image',label:'Foto 3',accept:'image/jpeg,image/png,image/webp',max:6*1024*1024},
+{slot:'lagu1',kind:'audio',label:'Lagu pembuka',accept:'audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav',max:12*1024*1024},
+{slot:'video',kind:'video',label:'Video',accept:'video/mp4,video/webm,video/quicktime',max:40*1024*1024},
+{slot:'lagu2',kind:'audio',label:'Lagu penutup',accept:'audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,audio/ogg,audio/wav,audio/x-wav',max:12*1024*1024}
+];
+function formatBytes(n){return n>=1024*1024?(n/1024/1024).toFixed(0)+' MB':Math.round(n/1024)+' KB'}
+function renderMediaFields(){
+var root=$('#media-fields');if(!root)return;
+root.innerHTML=MEDIA_SPECS.map(function(m){
+return '<label class="field"><span class="lbl">'+esc(m.label)+'</span><input class="input media-file" data-slot="'+m.slot+'" type="file" accept="'+esc(m.accept)+'"><small>Maks. '+formatBytes(m.max)+'</small></label>'
+}).join('');
+}
+function validateMediaFile(file,spec){
+if(!file)return'';
+if(file.size>spec.max)return spec.label+' terlalu besar. Maksimal '+formatBytes(spec.max)+'.';
+var types=spec.accept.split(',');
+if(file.type&&types.indexOf(file.type)<0)return spec.label+' memiliki format yang tidak didukung.';
+return'';
+}
+async function uploadMedia(orderId){
+var files=$('.media-file').map(function(input){
+return {input:input,spec:find(MEDIA_SPECS,input.getAttribute('data-slot')),file:input.files&&input.files[0]}
+}).filter(function(x){return!!x.file});
+if(!files.length)return;
+var status=$('#media-status'),uploaded=0;
+status.textContent='Mengunggah media…';
+for(var i=0;i<files.length;i++){
+var item=files[i],problem=validateMediaFile(item.file,item.spec);
+if(problem)throw new Error(problem);
+var res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/media/'+encodeURIComponent(item.spec.slot),{
+method:'PUT',
+headers:{'Content-Type':item.file.type||'application/octet-stream'},
+body:item.file
+});
+var data={};try{data=await res.json()}catch(e){}
+if(!res.ok)throw new Error(data.error||'Gagal mengunggah '+item.spec.label+'.');
+uploaded++;
+status.textContent='Media terunggah '+uploaded+'/'+files.length+'.';
+}
+status.textContent='Media terunggah '+uploaded+'/'+files.length+'.';
+}
+function invoice(){
 if(!validate())return;
 var a=methods(),chosen=find(a,state.method),t=find(C.templates,state.templateId),p=find(C.packages,state.packageId),adds=checked().map(function(x){return x.name}),recipient=$('#f-recipient').value.trim();
 var o={invoiceNo:'',sender:$('#f-sender').value.trim(),recipient:recipient,whatsapp:phone($('#f-whatsapp').value),slug:slugify($('#f-slug').value)||slugify(recipient)||'untuk-kamu',momentDate:$('#f-date').value||'Fleksibel',song:$('#f-song').value||'Pilihan admin',message:$('#f-message').value.trim(),templateName:t.name,packageName:p.name,addons:adds.length?adds.join(', '):'Tidak ada',paymentLabel:chosen?chosen.label:'-',total:total()};
@@ -41,11 +85,11 @@ try{
 var payload={template:t.backendId||t.id,fields:{nama:recipient,dari:o.sender,intro:'Ada kado kecil buat kamu.',ucapan:o.message||'Selamat ulang tahun! Semoga harimu menyenangkan.',teksVideo:'Ada yang mau ku tunjukkan.',kataHadiah:o.message||'Terima kasih sudah jadi bagian dari ceritaku. Semoga semua harapanmu terwujud.',whatsapp:o.whatsapp,slug:o.slug,momentDate:o.momentDate,song:o.song,packageId:p.id,packageName:p.name,addons:adds,total:o.total}};
 var res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data={};try{data=await res.json()}catch(e){}
 if(!res.ok)throw new Error(data.error||'Gagal membuat pesanan.');
-o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.status=data.status;o.slug=o.slug;state.order=o;try{sessionStorage.setItem('sampaikan:order',JSON.stringify(o))}catch(e){}fillInvoice(o);step(3);toast('Pesanan '+o.invoiceNo+' tersimpan')
+o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.status=data.status;o.slug=o.slug;state.order=o;await uploadMedia(o.orderId);try{sessionStorage.setItem('sampaikan:order',JSON.stringify(o))}catch(e){}fillInvoice(o);step(3);toast('Pesanan '+o.invoiceNo+' tersimpan')
 }catch(e){toast(e.message||'Gagal membuat pesanan');error(e.message||'Gagal membuat pesanan.')}finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.oldText||'Buat invoice'}}
 }
 function fillInvoice(o){$('#inv-number').textContent=o.invoiceNo;$('#inv-customer').textContent=o.sender+'\n'+pretty(o.whatsapp);$('#inv-recipient').textContent=o.recipient+'\n'+C.domain+'/'+o.slug;$('#inv-item').textContent=o.templateName+', '+o.packageName+(o.addons!=='Tidak ada'?' + '+o.addons:'');$('#inv-method').textContent=o.paymentLabel;$('#inv-total').textContent=rupiah(o.total);var msg='Halo admin Sampaikan, saya sudah memesan website ucapan.\n\n*No. invoice:* '+o.invoiceNo+'\n*Pengirim:* '+o.sender+'\n*Penerima:* '+o.recipient+'\n*Link diminta:* '+C.domain+'/'+o.slug+'\n*Template:* '+o.templateName+'\n*Paket:* '+o.packageName+'\n*Tambahan:* '+o.addons+'\n*Metode bayar:* '+o.paymentLabel+'\n*Total:* '+rupiah(o.total)+'\n\n*Isi ucapan:*\n'+o.message+'\n\nBukti bayar dan foto saya lampirkan di bawah ini.';$('#wa-link').href='https://wa.me/'+C.whatsappAdmin+'?text='+encodeURIComponent(msg)}
-function init(){bind();renderChips();renderTemplates();renderPackages();renderSelects();renderAddons();renderPayment();updateSummary();var raw;try{raw=sessionStorage.getItem('sampaikan:order')}catch(e){}if(raw)try{var o=JSON.parse(raw);if(o&&o.invoiceNo){state.order=o;fillInvoice(o);step(3)}}catch(e){}}
+function init(){bind();renderChips();renderTemplates();renderPackages();renderSelects();renderAddons();renderMediaFields();renderPayment();updateSummary();var raw;try{raw=sessionStorage.getItem('sampaikan:order')}catch(e){}if(raw)try{var o=JSON.parse(raw);if(o&&o.invoiceNo){state.order=o;fillInvoice(o);step(3)}}catch(e){}}
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-action]'):null;if(!el)return;var a=el.getAttribute('data-action'),id=el.getAttribute('data-id');if(a==='filter'){state.category=el.getAttribute('data-cat');renderChips();renderTemplates()}else if(a==='pick'){state.templateId=id;$('#f-template').value=id;renderTemplates();updateSummary();toast(find(C.templates,id).name+' dipilih');document.getElementById('pesan').scrollIntoView({behavior:'smooth'})}else if(a==='pick-package'){state.packageId=id;$('#f-package').value=id;updateSummary();toast(find(C.packages,id).name+' dipilih');document.getElementById('pesan').scrollIntoView({behavior:'smooth'})}else if(a==='demo'){showTab(find(C.templates,id).demo);document.getElementById('demo').scrollIntoView({behavior:'smooth'})}else if(a==='tab')showTab(el.getAttribute('data-tab'));else if(a==='candle')candle();else if(a==='envelope')envelope();else if(a==='confess-yes')confess(true);else if(a==='confess-reset')confess(false);else if(a==='method')selectMethod(el.getAttribute('data-method'));else if(a==='copy')copy(el.getAttribute('data-text'),el.getAttribute('data-label'));else if(a==='to-1')step(1);else if(a==='to-2'){if(validate())step(2)}else if(a==='make-invoice')invoice()});
 $('#order-form').addEventListener('submit',function(e){e.preventDefault()});$('#f-slug').addEventListener('blur',function(){this.value=slugify(this.value)});init();
 })();
