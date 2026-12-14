@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Alamat GitHub Pages tempat template dan halaman /buat/ berada (tanpa garis miring di akhir)
-PAGES_BASE = "https://fendarehan-rgb.github.io/Ultah"
+PAGES_BASE = "https://sampaikan.fendarehan-ultah.workers.dev"
 # Origin yang boleh memanggil API dari browser (pisahkan dengan koma)
 ALLOWED_ORIGINS = "https://fendarehan-rgb.github.io"
 
@@ -19,3 +19,8 @@ SUPABASE_MEDIA_BUCKET = "studio-media"
 [[kv_namespaces]]
 binding = "DB"
 id = "0e11bca7c72749989216fdd75d0d65f6"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/u/*", "/m/*"]
