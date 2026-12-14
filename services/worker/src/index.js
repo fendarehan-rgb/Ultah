@@ -82,7 +82,8 @@ async function route(req, env) {
   const origin = url.origin;
 
   if (m === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req, env) });
-  if ((p === '/' || p === '/index.html') && m === 'GET') return halamanUtama(env, origin);
+  if ((p === '/' || p === '/index.html') && m === 'GET') return halamanUtama(env, origin, false);
+  if (p === '/pesan' && m === 'GET') return halamanUtama(env, origin, true);
   if (p === '/buat' && m === 'GET') return Response.redirect(origin + '/', 302);
 
   if (seg[0] === 'u' && seg.length === 2 && m === 'GET') return halamanUcapan(req, env, seg[1], origin);
@@ -184,10 +185,10 @@ async function bayar(req, env, id, origin) {
 const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${origin}/u/${o.slug}`, manageToken: o.manageToken, reference: o.payment?.reference });
 
 /* ---------- halaman utama: template utama dari GitHub Pages ---------- */
-async function halamanUtama(env, origin) {
+async function halamanUtama(env, origin, openOrder = false) {
   const res = await env.ASSETS.fetch(new Request(origin + "/"));
   if (!res.ok) return new Response('Halaman sedang tidak tersedia.', { status: 502 });
-  const inject = `<script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
+  const inject = `<script>window.STUDIO_API=${JSON.stringify(origin)};window.OPEN_ORDER=${openOrder ? 'true' : 'false'};</script>`;
   const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
   h.set('Content-Type', 'text/html; charset=utf-8'); h.set('Cache-Control', 'public, max-age=60'); h.delete('Content-Length');
