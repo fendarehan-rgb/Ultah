@@ -1,3 +1,9 @@
 .wrangler/
 node_modules/
 .dev.vars
+
+# Runtime / deployment files
+.wrangler/
+
+# User-generated private data
+harapan/

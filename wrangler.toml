@@ -1,7 +1,7 @@
 # Konfigurasi Worker "sampaikan" (pembuat ucapan). Kodenya ada di studio-worker/.
 # Cloudflare membangun dari akar repo, jadi file ini di sini supaya `npx wrangler deploy` langsung menemukannya.
 name = "sampaikan"
-main = "studio-worker/src/index.js"
+main = "services/worker/src/index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
