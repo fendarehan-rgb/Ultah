@@ -104,19 +104,36 @@ return'';
 }
 async function uploadMedia(orderId){
 var files=$$('[data-editor-media]').map(function(input){return {input:input,spec:find(EDITOR_MEDIA,input.getAttribute('data-editor-media')),file:input.files&&input.files[0]}}).filter(function(x){return!!x.file});
-if(!files.length)return;var status=$('#media-status'),uploaded=0;if(status)status.textContent='Mengunggah media…';
-for(var i=0;i<files.length;i++){var item=files[i],problem=validateMediaFile(item.file,item.spec);if(problem)throw new Error(problem);var res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/media/'+encodeURIComponent(item.spec.slot),{method:'PUT',headers:{'Content-Type':item.file.type||'application/octet-stream'},body:item.file});var data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.error||'Gagal mengunggah '+item.spec.label+'.');uploaded++;if(status)status.textContent='Media terunggah '+uploaded+'/'+files.length+'.'}if(status)status.textContent='Media terunggah '+uplasync function invoice(){
+if(!files.length)return;
+var status=$('#media-status'),uploaded=0;
+if(status)status.textContent='Mengunggah media…';
+for(var i=0;i<files.length;i++){
+var item=files[i],problem=validateMediaFile(item.file,item.spec);
+if(problem)throw new Error(problem);
+var res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/media/'+encodeURIComponent(item.spec.slot),{method:'PUT',headers:{'Content-Type':item.file.type||'application/octet-stream'},body:item.file});
+var data={};try{data=await res.json()}catch(e){}
+if(!res.ok)throw new Error(data.error||'Gagal mengunggah '+item.spec.label+'.');
+uploaded++;
+if(status)status.textContent='Media terunggah '+uploaded+'/'+files.length+'.';
+}
+if(status)status.textContent='Media terunggah '+uploaded+'/'+files.length+'.';
+}
+async function invoice(){
 if(!validate())return;
 var a=methods(),chosen=find(a,state.method),t=find(C.templates,state.templateId),p=find(C.packages,state.packageId),adds=checked().map(function(x){return x.name}),recipient=(state.editor.nama||'').trim(),sender=(state.editor.dari||'').trim(),message=(state.editor.ucapan||'').trim();
 var o={invoiceNo:'',sender:sender,recipient:recipient,whatsapp:phone($('#f-whatsapp').value),slug:slugify($('#f-slug').value)||slugify(recipient)||'untuk-kamu',momentDate:$('#f-date').value||'Fleksibel',song:$('#f-song').value||'Pilihan admin',message:message,templateName:t.name,packageName:p.name,addons:adds.length?adds.join(', '):'Tidak ada',paymentLabel:chosen?chosen.label:'-',total:total()};
 var btn=$('[data-action="make-invoice"]');if(btn){btn.disabled=true;btn.dataset.oldText=btn.textContent;btn.textContent='Menyimpan pesanan…'}
 try{
 var payload={template:t.backendId||t.id,fields:{nama:recipient,dari:sender,intro:state.editor.intro||'Ada kado kecil buat kamu.',ucapan:message||'Selamat ulang tahun! Semoga harimu menyenangkan.',teksVideo:state.editor.teksVideo||'Ada yang mau ku tunjukkan.',kataHadiah:state.editor.kataHadiah||'Terima kasih sudah jadi bagian dari ceritaku. Semoga semua harapanmu terwujud.',whatsapp:o.whatsapp,slug:o.slug,momentDate:o.momentDate,song:o.song,packageId:p.id,packageName:p.name,addons:adds,total:o.total}};
-var res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.error||'Gagal membuat pesanan.');
-o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.status=data.status;state.order=o;await uploadMedia(o.orderId);try{sessionStorage.setItem('sampaikan:order',JSON.stringify(o))}catch(e){}fillInvoice(o);step(3);toast('Pesanan '+o.invoiceNo+' tersimpan')
-}catch(e){toast(e.message||'Gagal membuat pesanan');error(e.message||'Gagal membuat pesanan.')}finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.oldText||'Buat invoice'}}
-}
-t.oldText||'Buat invoice'}}
+var res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+var data={};try{data=await res.json()}catch(e){}
+if(!res.ok)throw new Error(data.error||'Gagal membuat pesanan.');
+o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.status=data.status;state.order=o;
+await uploadMedia(o.orderId);
+try{sessionStorage.setItem('sampaikan:order',JSON.stringify(o))}catch(e){}
+fillInvoice(o);step(3);toast('Pesanan '+o.invoiceNo+' tersimpan');
+}catch(e){toast(e.message||'Gagal membuat pesanan');error(e.message||'Gagal membuat pesanan.')}
+finally{if(btn){btn.disabled=false;btn.textContent=btn.dataset.oldText||'Buat invoice'}}
 }
 function fillInvoice(o){$('#inv-number').textContent=o.invoiceNo;$('#inv-customer').textContent=o.sender+'\n'+pretty(o.whatsapp);$('#inv-recipient').textContent=o.recipient+'\n'+C.domain+'/'+o.slug;$('#inv-item').textContent=o.templateName+', '+o.packageName+(o.addons!=='Tidak ada'?' + '+o.addons:'');$('#inv-method').textContent=o.paymentLabel;$('#inv-total').textContent=rupiah(o.total);var msg='Halo admin Sampaikan, saya sudah memesan website ucapan.\n\n*No. invoice:* '+o.invoiceNo+'\n*Pengirim:* '+o.sender+'\n*Penerima:* '+o.recipient+'\n*Link diminta:* '+C.domain+'/'+o.slug+'\n*Template:* '+o.templateName+'\n*Paket:* '+o.packageName+'\n*Tambahan:* '+o.addons+'\n*Metode bayar:* '+o.paymentLabel+'\n*Total:* '+rupiah(o.total)+'\n\n*Isi ucapan:*\n'+o.message+'\n\nBukti bayar dan foto saya lampirkan di bawah ini.';$('#wa-link').href='https://wa.me/'+C.whatsappAdmin+'?text='+encodeURIComponent(msg)}
 function init(){bind();renderChips();renderTemplates();renderPackages();renderSelects();renderAddons();renderMediaFields();renderEditor();renderPayment();updateSummary();var raw;try{raw=sessionStorage.getItem('sampaikan:order')}catch(e){}if(raw)try{var o=JSON.parse(raw);if(o&&o.invoiceNo){state.order=o;fillInvoice(o);step(3)}}catch(e){}}
