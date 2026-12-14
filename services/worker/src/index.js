@@ -142,7 +142,7 @@ async function unggahMedia(req, env, id, slot) {
   const storageUrl = supabaseObjectUrl(env, `o/${id}/${slot}`);
   const up = await fetch(storageUrl, {
     method: 'POST',
-    headers: { 'apikey': env.SUPABASE_PUBLISHABLE_KEY, 'Authorization': `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}`, 'Content-Type': type, 'x-upsert': 'true' },
+    headers: { 'apikey': sbKey(env), 'Authorization': `Bearer ${sbKey(env)}`, 'Content-Type': type, 'x-upsert': 'true' },
     body: req.body
   });
   if (!up.ok) {
@@ -165,7 +165,7 @@ async function bayar(req, env, id, origin) {
   for (const m of MEDIA) {
     const head = await fetch(supabaseObjectUrl(env, `o/${id}/${m.slot}`), {
       method: 'HEAD',
-      headers: { 'apikey': env.SUPABASE_PUBLISHABLE_KEY, 'Authorization': `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}` }
+      headers: { 'apikey': sbKey(env), 'Authorization': `Bearer ${sbKey(env)}` }
     });
     if (!head.ok) missing.push(m.slot);
   }
@@ -231,14 +231,17 @@ async function mediaFile(req, env, id, slot) {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
+// Kunci service (secret Cloudflare) dipakai jika ada, supaya RLS/policy anon bisa ditutup rapat. Tanpa itu, jatuh ke kunci publik.
+const sbKey = env => env.SUPABASE_SERVICE_KEY || env.SUPABASE_PUBLISHABLE_KEY;
+
 function supabaseObjectUrl(env, path) {
   return `${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_MEDIA_BUCKET}/${path}`;
 }
 
 async function supabaseRest(env, path, init = {}) {
   const headers = new Headers(init.headers || {});
-  headers.set('apikey', env.SUPABASE_PUBLISHABLE_KEY);
-  headers.set('Authorization', `Bearer ${env.SUPABASE_PUBLISHABLE_KEY}`);
+  headers.set('apikey', sbKey(env));
+  headers.set('Authorization', `Bearer ${sbKey(env)}`);
   return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
 }
 
