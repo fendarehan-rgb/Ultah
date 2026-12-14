@@ -21,9 +21,9 @@ SUPABASE_MEDIA_BUCKET = "studio-media"
 binding = "DB"
 id = "0e11bca7c72749989216fdd75d0d65f6"
 
-# Membuat daftar template (public/templates/index.json) dari folder public/templates/*
+# Membuat daftar template (public/templates/index.json) dan salinan toko untuk Worker (storefront.generated.js)
 [build]
-command = "node scripts/build-templates.mjs"
+command = "node scripts/build-templates.mjs && node scripts/embed-storefront.mjs"
 
 [assets]
 directory = "./public"
