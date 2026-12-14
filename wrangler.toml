@@ -1,5 +1,7 @@
+# Konfigurasi Worker "sampaikan" (pembuat ucapan). Kodenya ada di studio-worker/.
+# Cloudflare membangun dari akar repo, jadi file ini di sini supaya `npx wrangler deploy` langsung menemukannya.
 name = "sampaikan"
-main = "src/index.js"
+main = "studio-worker/src/index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
@@ -8,12 +10,12 @@ PAGES_BASE = "https://fendarehan-rgb.github.io/Ultah"
 # Origin yang boleh memanggil API dari browser (pisahkan dengan koma)
 ALLOWED_ORIGINS = "https://fendarehan-rgb.github.io"
 
-# Penyimpanan data pesanan, slug, dan harapan.
-# Wrangler 4 membuatkan KV dan R2 otomatis saat pertama deploy kalau id tidak diisi.
+# Data pesanan, slug, dan harapan.
 [[kv_namespaces]]
 binding = "DB"
+id = "0e11bca7c72749989216fdd75d0d65f6"
 
-# Penyimpanan foto, lagu, dan video.
+# Foto, lagu, dan video pembeli. Bucket dibuat lewat dashboard/MCP setelah R2 diaktifkan.
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "ultah-studio-media"
