@@ -158,10 +158,10 @@ const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${
 
 /* ---------- halaman utama: template utama dari GitHub Pages ---------- */
 async function halamanUtama(env, origin) {
-  const res = await fetch(`${env.PAGES_BASE}/`);
+  const res = await fetch(`${env.PAGES_BASE}/dashboard/`);
   if (!res.ok) return new Response('Halaman sedang tidak tersedia.', { status: 502 });
   // <base> membuat qrcode.js dan gambar dimuat dari GitHub Pages; STUDIO_API mengarahkan API ke Worker ini.
-  const inject = `<base href="${env.PAGES_BASE}/buat/"><script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
+  const inject = `<base href="${env.PAGES_BASE}/dashboard/"><script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
   const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
   h.set('Content-Type', 'text/html; charset=utf-8'); h.set('Cache-Control', 'public, max-age=60'); h.delete('Content-Length');
