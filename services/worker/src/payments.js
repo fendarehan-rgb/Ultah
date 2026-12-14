@@ -1,16 +1,19 @@
-// Lapisan pembayaran. SAAT INI SIMULASI: pesanan langsung dianggap lunas.
-//
-// Untuk pembayaran sungguhan (Midtrans / Xendit / dll), ganti isi settlePayment:
-//   1. Buat transaksi ke penyedia, simpan referensinya.
-//   2. Kembalikan { status: 'pending', paymentUrl } supaya frontend mengarahkan pembeli ke sana.
-//   3. Tambahkan endpoint webhook di index.js yang memverifikasi tanda tangan penyedia,
-//      lalu memanggil markPaid(order) (lihat index.js) saat pembayaran berhasil.
-// Bagian lain (unggah media, pembuatan link, QR) tidak perlu diubah.
+// Payment provider sementara untuk development.
+// MODE INI TIDAK MENAGIH UANG DAN TIDAK TERHUBUNG KE BANK/QRIS/E-WALLET.
+// Saat gateway asli siap, file ini menjadi satu titik penggantian provider.
+
+export const PAYMENT_MODE = 'simulation';
 
 export async function settlePayment(env, order, tpl, body) {
+  // Jangan pernah menganggap request ini sebagai transaksi nyata.
+  // Provider simulasi hanya dipakai untuk menguji alur order -> paid -> halaman ucapan.
+  if (PAYMENT_MODE !== 'simulation') {
+    throw new Error('Payment provider belum dikonfigurasi.');
+  }
+
   return {
     status: 'paid',
-    provider: 'simulasi',
+    provider: PAYMENT_MODE,
     method: String(body?.method || 'simulasi').slice(0, 30),
     reference: 'SIM-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
     amount: tpl.harga
