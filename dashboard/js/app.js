@@ -46,7 +46,7 @@ var EDITOR_MEDIA=[
 function editorDefaults(){if(!state.editor.nama)state.editor.nama='Nama Penerima';if(!state.editor.dari)state.editor.dari='Pengirim'}
 function renderEditorFields(){
 var root=$('#editor-fields');if(!root)return;
-root.innerHTML='<div class="editor-fields">'+EDITOR_FIELDS.map(function(f){var v=state.editor[f.key]||'',tag=f.type==='textarea'?'textarea':'input',extra=f.type==='textarea'?' rows="4"':' type="text"';return '<label class="field editor-field"><span class="lbl"><span>'+esc(f.label)+'</span><span class="editor-loc">'+esc(f.location)+'</span></span><'+tag+' class="input" data-editor-field="'+esc(f.key)+'" maxlength="'+f.max+'"'+extra+'>'+((tag==='textarea')?esc(v):'')+'</'+tag+'></label>'}).join('')+'</div>';
+root.innerHTML='<div class="editor-fields">'+EDITOR_FIELDS.map(function(f){var v=state.editor[f.key]||'',tag=f.type==='textarea'?'textarea':'input',extra=f.type==='textarea'?' rows="4"':' type="text"';return '<label class="field editor-field"><span class="lbl"><span>'+esc(f.label)+'</span><span class="editor-loc">'+esc(f.location)+'</span></span><'+tag+' class="input" id="editor-'+esc(f.key)+'" data-editor-field="'+esc(f.key)+'" maxlength="'+f.max+'"'+extra+'>'+((tag==='textarea')?esc(v):'')+'</'+tag+'></label>'}).join('')+'</div>';
 $('[data-editor-field]').forEach(function(input){input.value=state.editor[input.getAttribute('data-editor-field')]||'';input.addEventListener('input',function(){var k=input.getAttribute('data-editor-field');state.editor[k]=input.value;applyEditorField(k)})});
 }
 function renderEditorMedia(){
@@ -76,7 +76,7 @@ var map={'#introT':'intro','#h1t':'nama','#gNama':'nama','#lUntuk':'nama','#lIsi
 Object.keys(map).forEach(function(sel){var el=doc.querySelector(sel),key=map[sel];if(el){el.style.cursor='text';el.title='Edit di panel editor';el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var input=$('[data-editor-field="'+key+'"]');if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'})}})}});
 };frame.src='/c/'+encodeURIComponent(state.templateId)+'?editor=1';
 }
-function renderEditor(){var t=find(C.templates,state.templateId);if(!t)return;editorDefaults();$('#editor-template-name').textContent=t.name;$('#editor-template-note').textContent='Pratinjau '+t.name+' · data contoh diganti dengan isianmu';renderEditorFields();renderEditorMedia();bindEditorPreview()}
+function renderEditor(){var t=find(C.templates,state.templateId);if(!t)return;editorDefaults();state.editorMedia={};$('#editor-template-name').textContent=t.name;$('#editor-template-note').textContent='Pratinjau '+t.name+' · data contoh diganti dengan isianmu';renderEditorFields();renderEditorMedia();bindEditorPreview()}
 
 function validate(){var w=phone($('#f-whatsapp').value),sender=(state.editor.dari||'').trim(),recipient=(state.editor.nama||'').trim();if(!sender){error('Nama pengirim belum diisi.','editor-dari');return false}if(!recipient){error('Nama penerima belum diisi.','editor-nama');return false}if(!w){error('Nomor WhatsApp tidak valid.','f-whatsapp');return false}error('');return true}
 function error(m,id){$('#form-error').textContent=m;$$('.input').forEach(function(e){e.removeAttribute('aria-invalid')});if(id){$('#'+id).setAttribute('aria-invalid','true');$('#'+id).focus()}}
