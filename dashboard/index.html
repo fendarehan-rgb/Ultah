@@ -18,7 +18,7 @@
   <header class="site-header"><div class="wrap head-bar">
     <a class="brand" href="#top">Sampaikan</a>
     <nav class="nav" aria-label="Menu utama">
-      <a href="#cara-kerja">Cara kerja</a><a href="#katalog">Template</a><a href="#editor">Editor</a><a href="#harga">Harga</a><a href="#faq">FAQ</a>
+      <a href="#cara-kerja">Cara kerja</a><a href="#katalog">Template</a><a href="#harga">Harga</a><a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-solid btn-sm" href="#pesan">Pesan</a>
   </div></header>
@@ -26,7 +26,7 @@
     <section class="hero"><div class="wrap hero-grid"><div>
       <h1>Ucapanmu jadi website kecil yang dibuka lewat satu link.</h1>
       <p class="lead">Pilih template untuk ulang tahun, anniversary, confession, atau wisuda. Kamu kirim teks, foto, dan request lagu. Kami yang membuatnya, lalu kamu bagikan linknya lewat WhatsApp.</p>
-      <div class="row"><a class="btn btn-solid" href="#katalog">Lihat template</a><a class="btn btn-line" href="#editor">Atur template</a></div>
+      <div class="row"><a class="btn btn-solid" href="#katalog">Lihat template</a><a class="btn btn-line" href="#cara-kerja">Cara kerja</a></div>
       <p class="fine">Selesai 6–24 jam setelah data dan pembayaran dikonfirmasi. Teks dan foto bisa direvisi sebelum link dibagikan.</p>
     </div><figure class="letter">
       <figcaption class="letter-url"><span data-bind="domain">sampaikan.id</span>/nadira</figcaption>
@@ -34,27 +34,23 @@
       <p class="letter-from">Raka</p><p class="letter-note">Contoh isi ucapan anniversary.</p>
     </figure></div></section>
     <section class="section section-alt" id="cara-kerja"><div class="wrap"><div class="section-head"><h2>Cara kerjanya</h2><p>Kamu tidak perlu paham desain atau coding. Yang kamu siapkan hanya isi ucapannya.</p></div>
-      <ol class="steps"><li><strong>Pilih template dan paket</strong><span>Lihat katalog, coba demonya, lalu pilih yang paling cocok.</span></li><li><strong>Isi template secara langsung</strong><span>Atur nama, ucapan, dan foto sambil melihat posisi tampilannya.</span></li><li><strong>Bayar lewat transfer, QRIS, atau e-wallet</strong><span>Invoice dibuat langsung setelah kamu memilih metode.</span></li><li><strong>Kirim bukti bayar dan foto ke WhatsApp admin</strong><span>Detail pesananmu sudah terisi otomatis di chat.</span></li><li><strong>Terima link dan bagikan</strong><span>Dibuka dari WhatsApp, Instagram, atau browser apa saja.</span></li></ol>
+      <ol class="steps"><li><strong>Pilih template dan paket</strong><span>Lihat katalog, coba demonya, lalu pilih yang paling cocok.</span></li><li><strong>Isi template secara langsung</strong><span>Atur nama, ucapan, dan foto sambil melihat posisi tampilannya.</span></li><li><strong>Pilih paket dan cara bayar</strong><span>Invoice dibuat setelah detail pesanan siap.</span></li><li><strong>Konfirmasi pesanan</strong><span>Detail dan media yang kamu pilih diproses sesuai template.</span></li><li><strong>Terima link dan bagikan</strong><span>Dibuka dari WhatsApp, Instagram, atau browser apa saja.</span></li></ol>
     </div></section>
     <section class="section" id="katalog"><div class="wrap"><div class="section-head"><h2>Template</h2><p>Pilih sesuai momennya. Semua template nyaman dibuka di layar HP.</p></div><div class="row chips" id="chips"></div><div class="grid grid-tpl" id="template-grid" aria-live="polite"></div></div></section>
-    <section class="section section-alt" id="editor"><div class="wrap"><div class="section-head"><h2>Atur isi langsung di template</h2><p>Pilih template, lalu isi foto dan tulisan sambil melihat posisi aslinya. Jadi kamu tahu foto mana muncul di mana dan tulisan mana muncul di bagian mana.</p></div>
-  <div class="editor-grid">
-    <div class="editor-preview panel">
-      <div class="editor-preview-head"><div><strong id="editor-template-name">Malam Berbintang</strong><span id="editor-template-note">Pratinjau versi penerima</span></div><span class="editor-live">LIVE</span></div>
-      <div class="editor-frame-wrap"><iframe id="template-editor-frame" title="Pratinjau template Sampaikan" loading="lazy"></iframe></div>
-      <p class="editor-tip">💡 Klik foto di pratinjau untuk memilih file. Untuk tulisan, pilih bagian teks di panel kanan lalu ketik. Perubahan langsung terlihat di template.</p>
-    </div>
-    <div class="editor-panel panel">
-      <div class="editor-panel-head"><h3>Isi yang tampil di template</h3><p class="fine">Semua ini akan ikut tersimpan sebagai data pesanan.</p></div>
-      <div id="editor-fields"></div>
-      <div class="editor-media-head"><h3>Foto di posisi template</h3><p class="fine">Setiap slot diberi lokasi supaya tidak tertukar.</p></div>
-      <div id="editor-media"></div>
-    </div>
-  </div>
-</div></section>
-<section class="section" id="harga"><div class="wrap"><div class="section-head"><h2>Paket dan harga</h2><p>Sekali bayar, tanpa langganan bulanan. Semua paket sudah termasuk link yang siap dibagikan.</p></div><div class="grid grid-pkg" id="package-grid"></div></div></section>
+    <section class="section" id="harga"><div class="wrap"><div class="section-head"><h2>Paket dan harga</h2><p>Sekali bayar, tanpa langganan bulanan. Semua paket sudah termasuk link yang siap dibagikan.</p></div><div class="grid grid-pkg" id="package-grid"></div></div></section>
     <section class="section section-alt" id="pesan"><div class="wrap"><div class="section-head"><h2>Pesan website ucapanmu</h2><p>Isi detailnya, pilih cara bayar, lalu kirim invoice ke admin lewat WhatsApp.</p></div>
-      <div class="order-grid"><div class="panel"><ol class="progress" id="progress" aria-label="Langkah pemesanan"><li aria-current="step">1. Data</li><li>2. Pembayaran</li><li>3. Invoice</li></ol>
+      <div class="editor-grid order-editor" id="editor"><div class="editor-preview panel">
+        <div class="editor-preview-head"><div><strong id="editor-template-name">Malam Berbintang</strong><span id="editor-template-note">Pratinjau versi penerima</span></div><span class="editor-live">LIVE</span></div>
+        <div class="editor-frame-wrap"><iframe id="template-editor-frame" title="Pratinjau template Sampaikan"></iframe></div>
+        <p class="editor-tip">💡 Klik foto di pratinjau untuk memilih file. Pilih teks di panel untuk mengubah isinya. Perubahan langsung terlihat di template.</p>
+      </div><div class="editor-panel panel">
+        <div class="editor-panel-head"><h3>Isi yang tampil di template</h3><p class="fine">Atur isi sambil melihat posisi tampilannya.</p></div>
+        <div id="editor-fields"></div>
+        <div class="editor-media-head"><h3>Foto di posisi template</h3><p class="fine">Setiap foto punya lokasi yang jelas supaya tidak tertukar.</p></div>
+        <div id="editor-media"></div>
+      </div></div>
+      <div class="order-grid">
+      <div class="panel"><ol class="progress" id="progress" aria-label="Langkah pemesanan"><li aria-current="step">1. Data</li><li>2. Pembayaran</li><li>3. Invoice</li></ol>
         <form id="order-form" novalidate><div id="order-step-1"><h3>Detail website ucapan</h3><p class="fine" style="margin-bottom:1rem">Kolom bertanda * wajib diisi.</p>
           <div class="field-2"><label class="field"><span class="lbl">Template</span><select id="f-template" class="input"></select></label><label class="field"><span class="lbl">Paket</span><select id="f-package" class="input"></select></label></div>
           <div class="field-2"><label class="field"><span class="lbl">Nama pengirim *</span><input id="f-sender" class="input" type="text" autocomplete="name" placeholder="Raka Pratama"></label><label class="field"><span class="lbl">Nama penerima *</span><input id="f-recipient" class="input" type="text" autocomplete="off" placeholder="Nadira Putri"></label></div>
