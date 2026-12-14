@@ -160,11 +160,12 @@ footer{color:var(--mute);font-size:13px;text-align:center;margin-top:34px}
 /* ================== PENGATURAN ================== */
 const CONFIG = {
   // Alamat Worker ultah-studio setelah di-deploy
-  api: "https://ultah-studio.fendarehan-ultah.workers.dev"
+  api: "https://sampaikan.fendarehan-ultah.workers.dev"
 };
 /* Khusus uji lokal: ?api=http://localhost:8787 (hanya diterima untuk localhost) */
 const apiParam = new URLSearchParams(location.search).get('api');
-const API = (apiParam && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(apiParam)) ? apiParam : CONFIG.api;
+/* Kalau halaman ini disajikan oleh Worker (alamat utama), Worker menyisipkan window.STUDIO_API. */
+const API = window.STUDIO_API || ((apiParam && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(apiParam)) ? apiParam : CONFIG.api);
 
 const $ = s => document.querySelector(s);
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -330,7 +331,7 @@ $('#payBtn').onclick = async () => {
     bar.style.width = '100%';
     const rec = { id: r.id, url: r.url, slug: r.slug, token: r.manageToken, nama: values.nama.trim() };
     try { localStorage.setItem('ultah_studio_last', JSON.stringify(rec)); } catch (e) {}
-    history.replaceState(null, '', '#hasil'); order = null; files = {}; values = {};
+    history.replaceState(null, '', location.origin + location.pathname + location.search + '#hasil'); order = null; files = {}; values = {};
     hasil(rec);
   } catch (e) {
     $('#payErr').textContent = e.message + ' Unggahan yang sudah berhasil tidak diulang.';
@@ -365,7 +366,7 @@ $('#loadWishes').onclick = async () => {
     d.wishes.forEach(x => { const b = document.createElement('blockquote'); b.textContent = x.wish; const s = document.createElement('small'); s.textContent = new Date(x.at).toLocaleString('id-ID'); b.append(s); w.append(b); });
   } catch (e) { w.textContent = e.message; }
 };
-$('#again').onclick = () => { history.replaceState(null, '', location.pathname + location.search); tpl = null; show(1); };
+$('#again').onclick = () => { history.replaceState(null, '', location.origin + location.pathname + location.search); tpl = null; show(1); };
 
 /* mulai */
 (async () => {

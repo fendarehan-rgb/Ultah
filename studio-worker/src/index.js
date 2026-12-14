@@ -62,7 +62,8 @@ async function route(req, env) {
   const origin = url.origin;
 
   if (m === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req, env) });
-  if (p === '/') return json({ ok: true, layanan: 'ultah-studio' }, 200, req, env);
+  if ((p === '/' || p === '/index.html') && m === 'GET') return halamanUtama(env, origin);
+  if (p === '/buat' && m === 'GET') return Response.redirect(origin + '/', 302);
 
   if (seg[0] === 'u' && seg.length === 2 && m === 'GET') return halamanUcapan(req, env, seg[1], origin);
   if (seg[0] === 'm' && seg.length === 3 && m === 'GET') return mediaFile(req, env, seg[1], seg[2]);
@@ -140,10 +141,22 @@ async function bayar(req, env, id, origin) {
 }
 const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${origin}/u/${o.slug}`, manageToken: o.manageToken, reference: o.payment?.reference });
 
+/* ---------- halaman utama: menu pembuat ucapan (file-nya di GitHub Pages /buat/) ---------- */
+async function halamanUtama(env, origin) {
+  const res = await fetch(`${env.PAGES_BASE}/buat/`);
+  if (!res.ok) return new Response('Halaman sedang tidak tersedia.', { status: 502 });
+  // <base> membuat qrcode.js dan gambar dimuat dari GitHub Pages; STUDIO_API mengarahkan API ke Worker ini.
+  const inject = `<base href="${env.PAGES_BASE}/buat/"><script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
+  const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
+  const h = new Headers(out.headers);
+  h.set('Content-Type', 'text/html; charset=utf-8'); h.set('Cache-Control', 'public, max-age=60'); h.delete('Content-Length');
+  return new Response(out.body, { status: 200, headers: h });
+}
+
 /* ---------- halaman ucapan: template + data pesanan ---------- */
 async function halamanUcapan(req, env, slug, origin) {
   const html404 = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidak ditemukan</title>
-<body style="font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#fff8ef;color:#231a14;text-align:center"><div><h1>Ucapan tidak ditemukan</h1><p>Linknya mungkin salah atau belum dibayar.</p><p><a href="${env.PAGES_BASE}/buat/">Buat ucapanmu sendiri</a></p></div>`;
+<body style="font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#fff8ef;color:#231a14;text-align:center"><div><h1>Ucapan tidak ditemukan</h1><p>Linknya mungkin salah atau belum dibayar.</p><p><a href="${origin}/">Buat ucapanmu sendiri</a></p></div>`;
   const notFound = () => new Response(html404, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   if (!SLUG_RE.test(slug)) return notFound();
   const id = await env.DB.get(`slug:${slug}`);
