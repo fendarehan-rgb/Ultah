@@ -46,8 +46,8 @@ export const TEMPLATES = [
     nama: 'Scrapbook',
     deskripsi: 'Kertas kraft dan polaroid: gosok untuk membuka, amplop, kado, video, foto.',
     harga: 15000,
-    path: '/v2/index.html',
-    contoh: '/v2/index.html',
+    path: '/templates/scrapbook/index.html',
+    contoh: '/templates/scrapbook/index.html',
     gambar: 'img/scrapbook.jpg',
     base: { karakter: [] }
   }
