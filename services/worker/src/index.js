@@ -183,10 +183,9 @@ const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${
 
 /* ---------- halaman utama: template utama dari GitHub Pages ---------- */
 async function halamanUtama(env, origin) {
-  const res = await fetch(`${env.PAGES_BASE}/dashboard/`);
+  const res = await env.ASSETS.fetch(new Request(origin + "/"));
   if (!res.ok) return new Response('Halaman sedang tidak tersedia.', { status: 502 });
-  // <base> membuat qrcode.js dan gambar dimuat dari GitHub Pages; STUDIO_API mengarahkan API ke Worker ini.
-  const inject = `<base href="${env.PAGES_BASE}/dashboard/"><script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
+  const inject = `<script>window.STUDIO_API=${JSON.stringify(origin)};</script>`;
   const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
   h.set('Content-Type', 'text/html; charset=utf-8'); h.set('Cache-Control', 'public, max-age=60'); h.delete('Content-Length');
@@ -203,7 +202,7 @@ async function halamanUcapan(req, env, slug, origin) {
   const o = id && await getOrder(env, id);
   if (!o || o.status !== 'paid') return notFound();
   const tpl = getTemplate(o.template);
-  const res = await fetch(env.PAGES_BASE + tpl.path);
+  const res = await env.ASSETS.fetch(new Request(origin + tpl.path));
   if (!res.ok) return new Response('Template sedang tidak tersedia.', { status: 502 });
   const cfg = JSON.stringify(buildConfig(tpl, o, origin))
     .replace(/</g, '\\u003c').split(String.fromCharCode(0x2028)).join('\\u2028').split(String.fromCharCode(0x2029)).join('\\u2029');
