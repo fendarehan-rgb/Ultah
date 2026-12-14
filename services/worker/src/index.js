@@ -47,6 +47,26 @@ async function allocateSlug(env, name, id) {
 }
 const getOrder = async (env, id) => (ID_RE.test(id) ? await env.DB.get(`order:${id}`, 'json') : null);
 
+async function insertOrderRow(env, order) {
+  const res = await supabaseRest(env, 'orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({
+      id: order.id,
+      invoice_code: order.invoiceCode,
+      template: order.template,
+      fields: order.fields,
+      status: order.status,
+      created_at: new Date(order.createdAt).toISOString()
+    })
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    console.error('Supabase order insert failed:', detail);
+    throw new Error('Gagal menyimpan pesanan.');
+  }
+}
+
 /* ---------- router ---------- */
 export default {
   async fetch(req, env, ctx) {
@@ -92,9 +112,12 @@ async function buatPesanan(req, env) {
   const { values, errors } = validateFields(body.fields);
   if (Object.keys(errors).length) return json({ error: Object.values(errors)[0], errors }, 400, req, env);
   const id = randomHex(16);
-  const order = { id, template: tpl.id, fields: values, status: 'pending', createdAt: Date.now() };
+  const createdAt = Date.now();
+  const invoiceCode = `SP-${new Date(createdAt).toISOString().slice(0, 10).replace(/-/g, '')}-${id.slice(0, 8).toUpperCase()}`;
+  const order = { id, invoiceCode, template: tpl.id, fields: values, status: 'pending', createdAt };
+  await insertOrderRow(env, order);
   await env.DB.put(`order:${id}`, JSON.stringify(order), { expirationTtl: PENDING_TTL });
-  return json({ id, harga: tpl.harga }, 201, req, env);
+  return json({ id, invoice: invoiceCode, harga: tpl.harga, status: 'pending' }, 201, req, env);
 }
 
 async function statusPesanan(req, env, id, origin) {
@@ -189,7 +212,7 @@ async function halamanUcapan(req, env, slug, origin) {
   return new Response(out.body, { status: 200, headers: h });
 }
 
-/* ---------- media dari R2 (mendukung Range untuk video/audio) ---------- */
+/* ---------- media dari Supabase Storage (mendukung Range untuk video/audio) ---------- */
 async function mediaFile(req, env, id, slot) {
   if (!ID_RE.test(id) || !SLOTS.has(slot)) return new Response('Not found', { status: 404 });
   const h = new Headers();
