@@ -22,9 +22,9 @@ function corsHeaders(req, env) {
   else if (list.includes(origin)) h['Access-Control-Allow-Origin'] = origin;
   return h;
 }
-const json = (data, status, req, env) => new Response(JSON.stringify(data), {
+const json = (data, status, req, env, extra = {}) => new Response(JSON.stringify(data), {
   status,
-  headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders(req, env) }
+  headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...corsHeaders(req, env), ...extra }
 });
 const randomHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
 const randomToken = () => randomHex(18);
@@ -46,6 +46,19 @@ async function allocateSlug(env, name, id) {
   await env.DB.put(`slug:${s}`, id);
   return s;
 }
+// Tanggal harapan "dibuka": satu tahun dari hari kirim.
+const tanggalKirim = () => { const d = new Date(); d.setUTCFullYear(d.getUTCFullYear() + 1); return d.toISOString().slice(0, 10); };
+
+// Pembatas laju sederhana per IP (jendela 1 jam, di KV). Cukup untuk menahan spam; bukan pengganti Turnstile.
+async function terlaluSering(req, env, nama, maks) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'lokal';
+  const key = `rl:${nama}:${ip}:${Math.floor(Date.now() / 3600000)}`;
+  const n = Number(await env.DB.get(key)) || 0;
+  if (n >= maks) return json({ error: 'Terlalu banyak permintaan. Coba lagi dalam beberapa menit.' }, 429, req, env, { 'Retry-After': '1800' });
+  await env.DB.put(key, String(n + 1), { expirationTtl: 7200 });
+  return null;
+}
+
 const getOrder = async (env, id) => (ID_RE.test(id) ? await env.DB.get(`order:${id}`, 'json') : null);
 
 async function insertOrderRow(env, order) {
@@ -109,6 +122,7 @@ async function route(req, env) {
 
 /* ---------- pesanan ---------- */
 async function buatPesanan(req, env) {
+  const lim = await terlaluSering(req, env, 'order', 10); if (lim) return lim;
   let body; try { body = await req.json(); } catch { return json({ error: 'Data tidak valid.' }, 400, req, env); }
   const tpl = await getTemplate(env, new URL(req.url).origin, body?.template);
   if (!tpl) return json({ error: 'Template tidak ditemukan.' }, 400, req, env);
@@ -132,6 +146,7 @@ async function statusPesanan(req, env, id, origin) {
 }
 
 async function unggahMedia(req, env, id, slot) {
+  const lim = await terlaluSering(req, env, 'upload', 60); if (lim) return lim;
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
   if (o.status !== 'pending') return json({ error: 'Pesanan sudah dibayar.' }, 409, req, env);
@@ -156,6 +171,7 @@ async function unggahMedia(req, env, id, slot) {
 }
 
 async function bayar(req, env, id, origin) {
+  const lim = await terlaluSering(req, env, 'pay', 20); if (lim) return lim;
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
   const tpl = await getTemplate(env, origin, o.template);
@@ -165,13 +181,13 @@ async function bayar(req, env, id, origin) {
   let body = {};
   try { body = await req.json(); } catch {}
   // Pembayaran diproses setelah semua media tersedia.
-  const missing = [];
+  const missing = [], have = [];
   for (const m of MEDIA) {
     const head = await fetch(supabaseObjectUrl(env, `o/${id}/${m.slot}`), {
       method: 'HEAD',
       headers: { 'apikey': sbKey(env), 'Authorization': `Bearer ${sbKey(env)}` }
     });
-    if (!head.ok) missing.push(m.slot);
+    if (head.ok) have.push(m.slot); else if (!m.optional) missing.push(m.slot);
   }
   if (missing.length) return json({ error: 'Masih ada file yang belum terunggah.', missing }, 400, req, env);
 
@@ -179,7 +195,7 @@ async function bayar(req, env, id, origin) {
   if (pay.status !== 'paid') return json({ status: pay.status, paymentUrl: pay.paymentUrl || null }, 202, req, env);
 
   const slug = await allocateSlug(env, o.fields.nama, id);
-  const paid = { ...o, status: 'paid', slug, manageToken: randomToken(), paidAt: Date.now(), payment: pay };
+  const paid = { ...o, media: have, status: 'paid', slug, manageToken: randomToken(), paidAt: Date.now(), payment: pay };
   await env.DB.put(`order:${id}`, JSON.stringify(paid));   // tanpa TTL
   return json(hasil(paid, origin), 200, req, env);
 }
@@ -275,6 +291,7 @@ async function supabaseRest(env, path, init = {}) {
 /* ---------- harapan untuk masa depan, per pesanan ---------- */
 async function kirimHarapan(req, env, slug) {
   if (slug === 'demo') return json({ ok: true, demo: true }, 201, req, env);   // halaman contoh: tidak disimpan
+  const lim = await terlaluSering(req, env, 'wish', 20); if (lim) return lim;
   if (!SLUG_RE.test(slug)) return json({ error: 'Tidak ditemukan.' }, 404, req, env);
   const id = await env.DB.get(`slug:${slug}`);
   const o = id && await getOrder(env, id);
@@ -294,7 +311,7 @@ async function kirimHarapan(req, env, slug) {
   const ins = await supabaseRest(env, 'wishes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-    body: JSON.stringify({ wish, slug, delivery_date: '2027-12-13', created_at: at })
+    body: JSON.stringify({ wish, slug, delivery_date: tanggalKirim(), created_at: at })
   });
   if (!ins.ok) {
     console.error('Supabase wish insert failed:', await ins.text());

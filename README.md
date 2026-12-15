@@ -54,7 +54,8 @@ Contoh `template.json`:
 **Satu-satunya sumber tampilan toko adalah `public/`** (`index.html`, `css/style.css`, `js/app.js`, `js/config.js`).
 - `/` disajikan langsung sebagai aset statis dari `public/`.
 - `/pesan` disajikan Worker dari salinan tertanam `services/worker/src/storefront.generated.js`. File itu dibuat otomatis dari `public/` oleh `scripts/embed-storefront.mjs` (dijalankan oleh `[build]` di `wrangler.toml`). Jangan diedit tangan. Setelah mengubah `public/`, jalankan `node scripts/embed-storefront.mjs` lalu commit hasilnya.
-- Folder `dashboard/` adalah salinan lama. Hanya `dashboard/admin/` yang masih dipakai. Mengedit `dashboard/index.html` atau `dashboard/js/app.js` tidak mengubah website publik.
+- Folder `dashboard/` hanya berisi halaman admin (`dashboard/admin/`) beserta CSS dan ikonnya. Salinan lama toko sudah dihapus.
+- Pembatas laju (per IP, 1 jam): 10 pesanan, 60 unggahan, 20 pembayaran, 20 harapan. Tanggal harapan = satu tahun dari hari kirim. Lagu opsional (kosong = lagu contoh); foto 1-3 dan video wajib.
 
 ## Alur pemesanan
 

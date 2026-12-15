@@ -15,9 +15,9 @@ export const MEDIA = [
   { slot: 'foto1', kind: 'image', label: 'Foto 1', hint: 'Foto utama, tampil paling besar' },
   { slot: 'foto2', kind: 'image', label: 'Foto 2' },
   { slot: 'foto3', kind: 'image', label: 'Foto 3' },
-  { slot: 'lagu1', kind: 'audio', label: 'Lagu pembuka', hint: 'Diputar dari awal sampai video' },
+  { slot: 'lagu1', kind: 'audio', optional: true, label: 'Lagu pembuka', hint: 'Opsional. Diputar dari awal sampai video' },
   { slot: 'video', kind: 'video', label: 'Video', hint: 'Video pendek, disarankan berbentuk persegi' },
-  { slot: 'lagu2', kind: 'audio', label: 'Lagu penutup', hint: 'Diputar saat foto dan pesan akhir' }
+  { slot: 'lagu2', kind: 'audio', optional: true, label: 'Lagu penutup', hint: 'Opsional. Diputar saat foto dan pesan akhir' }
 ];
 export const SLOTS = new Set(MEDIA.map(m => m.slot));
 
@@ -74,13 +74,15 @@ export function validateFields(input) {
 // Susun objek CONFIG yang disisipkan ke halaman template (window.ORDER_CONFIG).
 export function buildConfig(tpl, order, origin) {
   const url = slot => `${origin}/m/${order.id}/${slot}`;
+  const has = slot => !Array.isArray(order.media) || order.media.includes(slot);   // pesanan lama tanpa catatan: anggap ada
   return {
     ...tpl.base,
     ...order.fields,
     foto: ['foto1', 'foto2', 'foto3'].map(url),
-    lagu1: url('lagu1'),
+    // Lagu opsional: kalau tidak diunggah, pakai lagu contoh bawaan (bukan file pelanggan).
+    lagu1: has('lagu1') ? url('lagu1') : `${origin}/templates/_contoh/lagu1.mp3`,
     video: url('video'),
-    lagu2: url('lagu2'),
+    lagu2: has('lagu2') ? url('lagu2') : `${origin}/templates/_contoh/lagu2.mp3`,
     wishesApi: `${origin}/api/s/${order.slug}/wish`
   };
 }
