@@ -18,7 +18,101 @@
         "tampilkanKarakter": false,
         "karakter": []
       },
-      "contoh": {}
+      "contoh": {},
+      "editor": {
+        "group": ".hal",
+        "active": "aktif",
+        "pages": [
+          {
+            "label": "Pembuka",
+            "sel": "#h0"
+          },
+          {
+            "label": "Kado",
+            "sel": "#h1",
+            "add": [
+              {
+                "sel": "#h1",
+                "cls": "show"
+              },
+              {
+                "sel": "#g1",
+                "cls": "open"
+              }
+            ]
+          },
+          {
+            "label": "Video",
+            "sel": "#h2"
+          },
+          {
+            "label": "Hadiah",
+            "sel": "#h3",
+            "add": [
+              {
+                "sel": "#h3",
+                "cls": "reveal"
+              }
+            ]
+          }
+        ],
+        "fields": {
+          "intro": [
+            {
+              "sel": "#introT",
+              "page": 0
+            }
+          ],
+          "nama": [
+            {
+              "sel": "#h1t",
+              "page": 1
+            }
+          ],
+          "ucapan": [
+            {
+              "sel": "#ucap",
+              "page": 1
+            }
+          ],
+          "teksVideo": [
+            {
+              "sel": "#vtext",
+              "page": 2
+            }
+          ],
+          "kataHadiah": [
+            {
+              "sel": "#kata",
+              "page": 3
+            }
+          ],
+          "dari": [
+            {
+              "sel": "#dari",
+              "tpl": "Dari {v}",
+              "page": 3
+            }
+          ]
+        },
+        "media": {
+          "foto1": {
+            "sel": "#fotos img",
+            "index": 0,
+            "page": 3
+          },
+          "foto2": {
+            "sel": "#fotos img",
+            "index": 1,
+            "page": 3
+          },
+          "foto3": {
+            "sel": "#fotos img",
+            "index": 2,
+            "page": 3
+          }
+        }
+      }
     },
     {
       "id": "scrapbook",
@@ -37,7 +131,118 @@
       "base": {
         "karakter": []
       },
-      "contoh": {}
+      "contoh": {},
+      "editor": {
+        "group": ".pg",
+        "active": "on",
+        "pages": [
+          {
+            "label": "Pembuka",
+            "sel": "#p0"
+          },
+          {
+            "label": "Gosok",
+            "sel": "#p1",
+            "hide": [
+              "#scr",
+              "#lewati"
+            ]
+          },
+          {
+            "label": "Amplop",
+            "sel": "#p2",
+            "add": [
+              {
+                "sel": "#env",
+                "cls": "open"
+              }
+            ]
+          },
+          {
+            "label": "Video",
+            "sel": "#p4"
+          },
+          {
+            "label": "Foto",
+            "sel": "#p5"
+          },
+          {
+            "label": "Pesan",
+            "sel": "#p6"
+          }
+        ],
+        "fields": {
+          "intro": [
+            {
+              "sel": "#introT",
+              "page": 0
+            }
+          ],
+          "nama": [
+            {
+              "sel": "#gNama",
+              "page": 1
+            },
+            {
+              "sel": "#lUntuk",
+              "tpl": "Untuk {v},",
+              "page": 2
+            }
+          ],
+          "ucapan": [
+            {
+              "sel": "#lIsi",
+              "page": 2
+            }
+          ],
+          "dari": [
+            {
+              "sel": "#lDari",
+              "tpl": "– {v}",
+              "page": 2
+            },
+            {
+              "sel": "#pDari",
+              "tpl": "Pesan dari {v}",
+              "page": 5
+            },
+            {
+              "sel": "#pTtd",
+              "tpl": "– {v}",
+              "page": 5
+            }
+          ],
+          "teksVideo": [
+            {
+              "sel": "#vtext",
+              "page": 3
+            }
+          ],
+          "kataHadiah": [
+            {
+              "sel": "#pIsi",
+              "page": 5
+            }
+          ]
+        },
+        "media": {
+          "foto1": {
+            "sel": "#fotos img",
+            "index": 0,
+            "page": 4
+          },
+          "foto2": {
+            "sel": "#fotos img",
+            "index": 1,
+            "page": 4
+          },
+          "foto3": {
+            "sel": "#fotos img",
+            "index": 2,
+            "page": 4
+          }
+        }
+      }
     }
   ]
 }

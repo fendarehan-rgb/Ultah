@@ -48,3 +48,36 @@ Contoh `template.json`:
 - Setelah di-push, template otomatis muncul di kartu "Template" dan di formulir pesanan. Daftarnya (`public/templates/index.json`) dibuat otomatis saat deploy oleh `scripts/build-templates.mjs`. Menjalankannya sendiri: `node scripts/build-templates.mjs`.
 - Tombol "Coba demo" membuka `/c/nama-template` dengan data dan media contoh dari `public/templates/_contoh/` (ganti file di sana kalau mau contoh lain).
 - Folder yang salah (tanpa `template.json`, nama tidak valid) dilewati dengan peringatan di log build, dan tidak menggagalkan deploy.
+
+## Sumber tampilan (frontend)
+
+**Satu-satunya sumber tampilan toko adalah `public/`** (`index.html`, `css/style.css`, `js/app.js`, `js/config.js`).
+- `/` disajikan langsung sebagai aset statis dari `public/`.
+- `/pesan` disajikan Worker dari salinan tertanam `services/worker/src/storefront.generated.js`. File itu dibuat otomatis dari `public/` oleh `scripts/embed-storefront.mjs` (dijalankan oleh `[build]` di `wrangler.toml`). Jangan diedit tangan. Setelah mengubah `public/`, jalankan `node scripts/embed-storefront.mjs` lalu commit hasilnya.
+- Folder `dashboard/` adalah salinan lama. Hanya `dashboard/admin/` yang masih dipakai. Mengedit `dashboard/index.html` atau `dashboard/js/app.js` tidak mengubah website publik.
+
+## Alur pemesanan
+
+Home (`/`) = etalase: hero, cara kerja, katalog template, harga, FAQ.
+Kartu template punya "Coba demo" (`/c/<id>`, tab baru) dan "Gunakan template ini" (`/pesan?template=<id>`).
+`/pesan` = pratinjau template di atas, editor di bawah, lalu detail pesanan, paket/add-on, dan pembayaran.
+
+## Live editor: bagian `editor` di `template.json`
+
+Editor memakai halaman template yang sama (`/c/<id>?editor=1`) di dalam iframe. Pelanggan hanya mengisi data terstruktur (`nama`, `intro`, `foto1`, dst.), tidak pernah HTML. Template yang tidak punya bagian `editor` tetap bisa dipakai, tanpa pratinjau langsung.
+
+```json
+"editor": {
+  "pages": [
+    { "label": "Pembuka", "sel": "#h0" },
+    { "label": "Kado", "sel": "#h1", "add": [{ "sel": "#h1", "cls": "show" }], "hide": [] }
+  ],
+  "fields": { "nama": [{ "sel": "#nama", "page": 1 }], "ucapan": [{ "sel": "#msg", "tpl": "{v}", "page": 1 }] },
+  "media":  { "foto1": { "sel": "#fotos img", "index": 0, "page": 3 } }
+}
+```
+
+- `pages`: halaman template yang bisa dibuka lewat tab. `sel` = elemen halaman, `add` = kelas yang ditambahkan supaya isinya terlihat, `hide` = elemen yang disembunyikan.
+- `fields`: kunci data → elemen teks yang berubah saat diketik (`tpl` memakai `{v}`), dan `page` = nomor halaman di `pages`.
+- `media`: slot foto → elemen gambar yang diganti.
+- Elemen yang terdaftar diberi garis putus-putus dan label ("Foto 1 · ketuk untuk ganti"). Mengetuknya di pratinjau membuka kolom atau pemilih file yang sesuai.

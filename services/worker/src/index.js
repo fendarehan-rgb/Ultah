@@ -88,7 +88,7 @@ async function route(req, env) {
   if (p === '/buat' && m === 'GET') return Response.redirect(origin + '/', 302);
 
   if (seg[0] === 'u' && seg.length === 2 && m === 'GET') return halamanUcapan(req, env, seg[1], origin);
-  if (seg[0] === 'c' && seg.length === 2 && m === 'GET') return halamanContoh(env, seg[1], origin);
+  if (seg[0] === 'c' && seg.length === 2 && m === 'GET') return halamanContoh(env, seg[1], origin, url);
   if (seg[0] === 'm' && seg.length === 3 && m === 'GET') return mediaFile(req, env, seg[1], seg[2]);
   if (seg[0] !== 'api') return json({ error: 'Tidak ditemukan.' }, 404, req, env);
 
@@ -217,19 +217,23 @@ async function halamanUcapan(req, env, slug, origin) {
 }
 
 /* ---------- halaman contoh: template + data dan media contoh (tombol "Coba demo") ---------- */
-async function halamanContoh(env, id, origin) {
+async function halamanContoh(env, id, origin, url) {
   if (!SLUG_RE.test(id)) return new Response('Template tidak ditemukan.', { status: 404 });
   const tpl = await getTemplate(env, origin, id);
   if (!tpl) return new Response('Template tidak ditemukan.', { status: 404 });
-  return sajikanTemplate(env, tpl, buildDemoConfig(tpl, origin), origin);
+  // ?editor=1: mode editor untuk halaman /pesan (skema dari template.json, skrip dari /templates/_editor/editor.js)
+  const editor = url.searchParams.get('editor') === '1' && tpl.editor ? tpl.editor : null;
+  return sajikanTemplate(env, tpl, buildDemoConfig(tpl, origin), origin, editor);
 }
 
-async function sajikanTemplate(env, tpl, config, origin) {
+async function sajikanTemplate(env, tpl, config, origin, editor = null) {
   const res = await env.ASSETS.fetch(new Request(origin + tpl.path));
   if (!res.ok) return new Response('Template sedang tidak tersedia.', { status: 502 });
   const cfg = JSON.stringify(config)
     .replace(/</g, '\\u003c').split(String.fromCharCode(0x2028)).join('\\u2028').split(String.fromCharCode(0x2029)).join('\\u2029');
-  const inject = `<meta name="robots" content="noindex"><script>window.ORDER_CONFIG=${cfg};</script>`;
+  const esc = j => JSON.stringify(j).replace(/</g, '\\u003c').split(String.fromCharCode(0x2028)).join('\\u2028').split(String.fromCharCode(0x2029)).join('\\u2029');
+  const ed = editor ? `<script>window.__EDITOR=${esc(editor)};</script><script src="/templates/_editor/editor.js" defer></script>` : '';
+  const inject = `<meta name="robots" content="noindex"><script>window.ORDER_CONFIG=${cfg};</script>${ed}`;
   const out = new HTMLRewriter().on('head', { element(e) { e.prepend(inject, { html: true }); } }).transform(res);
   const h = new Headers(out.headers);
   h.set('Content-Type', 'text/html; charset=utf-8'); h.set('Cache-Control', 'public, max-age=60'); h.delete('Content-Length');

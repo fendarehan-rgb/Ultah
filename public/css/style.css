@@ -37,4 +37,13 @@
 .editor-grid{grid-template-columns:minmax(0,1.35fr) minmax(20rem,.75fr)}
 .editor-preview{position:sticky;top:5rem}
 .editor-frame-wrap{height:calc(100vh - 11rem);min-height:620px;max-height:800px}
-}
+}/* ===== Live editor: tab halaman, penanda, template terpilih ===== */
+.editor-pages{display:flex;gap:.4rem;overflow-x:auto;padding:.6rem 1rem;background:#fffaf2;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.editor-pages[hidden]{display:none}
+.editor-pages button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.4rem .85rem;font:600 .82rem var(--body);cursor:pointer;min-height:2.25rem}
+.editor-pages button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tpl-chosen{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:2.75rem;padding:.5rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--paper2)}
+.tpl-chosen a{font-size:.82rem;font-weight:600;white-space:nowrap}
+.editor-media-name{display:block;margin-top:.25rem;font-size:.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor-media-thumb.ico{font-size:1.5rem}
+@media(max-width:899px){.editor-frame-wrap{height:min(74vh,640px);min-height:480px}}

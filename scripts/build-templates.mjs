@@ -30,7 +30,8 @@ for (const id of readdirSync(dir).sort()) {
     warna: /^#[0-9a-fA-F]{6}$/.test(m.warna || '') ? m.warna : '#161311',
     urutan: Number.isFinite(m.urutan) ? m.urutan : 999,
     base: m.base && typeof m.base === 'object' ? m.base : {},
-    contoh: m.contoh && typeof m.contoh === 'object' ? m.contoh : {}
+    contoh: m.contoh && typeof m.contoh === 'object' ? m.contoh : {},
+    editor: m.editor && typeof m.editor === 'object' && Array.isArray(m.editor.pages) ? m.editor : null
   });
 }
 out.sort((a, b) => a.urutan - b.urutan || a.nama.localeCompare(b.nama));

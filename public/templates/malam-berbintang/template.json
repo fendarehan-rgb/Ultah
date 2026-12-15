@@ -2,9 +2,111 @@
   "nama": "Malam Berbintang",
   "kategori": "ulang-tahun",
   "deskripsi": "Langit malam, kado yang dibuka dengan goyangan HP, lalu video dan foto.",
-  "fitur": ["Kado dibuka dengan goyangan HP", "Lagu pembuka dan penutup", "Video ucapan", "Galeri foto"],
+  "fitur": [
+    "Kado dibuka dengan goyangan HP",
+    "Lagu pembuka dan penutup",
+    "Video ucapan",
+    "Galeri foto"
+  ],
   "harga": 15000,
   "warna": "#161311",
   "urutan": 1,
-  "base": { "tampilkanKarakter": false, "karakter": [] }
+  "base": {
+    "tampilkanKarakter": false,
+    "karakter": []
+  },
+  "editor": {
+    "group": ".hal",
+    "active": "aktif",
+    "pages": [
+      {
+        "label": "Pembuka",
+        "sel": "#h0"
+      },
+      {
+        "label": "Kado",
+        "sel": "#h1",
+        "add": [
+          {
+            "sel": "#h1",
+            "cls": "show"
+          },
+          {
+            "sel": "#g1",
+            "cls": "open"
+          }
+        ]
+      },
+      {
+        "label": "Video",
+        "sel": "#h2"
+      },
+      {
+        "label": "Hadiah",
+        "sel": "#h3",
+        "add": [
+          {
+            "sel": "#h3",
+            "cls": "reveal"
+          }
+        ]
+      }
+    ],
+    "fields": {
+      "intro": [
+        {
+          "sel": "#introT",
+          "page": 0
+        }
+      ],
+      "nama": [
+        {
+          "sel": "#h1t",
+          "page": 1
+        }
+      ],
+      "ucapan": [
+        {
+          "sel": "#ucap",
+          "page": 1
+        }
+      ],
+      "teksVideo": [
+        {
+          "sel": "#vtext",
+          "page": 2
+        }
+      ],
+      "kataHadiah": [
+        {
+          "sel": "#kata",
+          "page": 3
+        }
+      ],
+      "dari": [
+        {
+          "sel": "#dari",
+          "tpl": "Dari {v}",
+          "page": 3
+        }
+      ]
+    },
+    "media": {
+      "foto1": {
+        "sel": "#fotos img",
+        "index": 0,
+        "page": 3
+      },
+      "foto2": {
+        "sel": "#fotos img",
+        "index": 1,
+        "page": 3
+      },
+      "foto3": {
+        "sel": "#fotos img",
+        "index": 2,
+        "page": 3
+      }
+    }
+  }
 }
