@@ -8,7 +8,7 @@ Repository untuk platform pembuat dan penyimpan template ucapan digital.
 - `templates/` — koleksi template ucapan yang bisa dikembangkan.
   - `templates/scrapbook/` — template versi scrapbook/eksperimen.
 - `studio/builder/` — halaman pembuat ucapan dan aset pendukungnya.
-- `assets/media/` — aset media demo: foto, karakter, audio, dan video.
+- `assets/media/` — (kosong) tempat media halaman pribadi v1; tidak dipakai platform.
 - `services/worker/` — Cloudflare Worker utama untuk platform.
 - `archive/` — kode lama yang masih disimpan untuk referensi, tetapi tidak dipakai production.
 - `wrangler.toml` — konfigurasi deployment Cloudflare Worker.
