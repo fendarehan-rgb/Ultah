@@ -193,6 +193,7 @@ async function buatPesanan(req, env) {
   if (!tpl) return json({ error: 'Template tidak ditemukan.' }, 400, req, env);
   const { values, errors } = validateFields(body.fields);
   if (Object.keys(errors).length) return json({ error: Object.values(errors)[0], errors }, 400, req, env);
+  if (typeof body.fields?.slug === 'string' && body.fields.slug.trim()) values.linkDiminta = slugify(body.fields.slug);
   const id = randomHex(16);
   const createdAt = Date.now();
   const invoiceCode = `SP-${new Date(createdAt).toISOString().slice(0, 10).replace(/-/g, '')}-${id.slice(0, 8).toUpperCase()}`;
@@ -264,7 +265,7 @@ async function bayar(req, env, id, origin) {
   const pay = await settlePayment(env, o, tpl, body);
   if (pay.status !== 'paid') return json({ status: pay.status, paymentUrl: pay.paymentUrl || null }, 202, req, env);
 
-  const slug = await allocateSlug(env, o.fields.nama, id);
+  const slug = await allocateSlug(env, o.fields.linkDiminta || o.fields.nama, id);
   // Update bersyarat: hanya pesanan yang masih pending yang bisa menjadi paid.
   const [row] = await updateOrderRow(env, `id=eq.${id}&status=eq.pending`, {
     status: 'paid', slug, paid_at: new Date().toISOString(), payment: { ...pay, media: have }
@@ -332,6 +333,8 @@ async function sajikanTemplate(env, tpl, config, origin, editor = null) {
 /* ---------- media dari Supabase Storage (mendukung Range untuk video/audio) ---------- */
 async function mediaFile(req, env, id, slot) {
   if (!ID_RE.test(id) || !SLOTS.has(slot)) return new Response('Not found', { status: 404 });
+  const o = await getOrder(env, id);   // media pelanggan hanya disajikan setelah lunas
+  if (!o || !PAID.has(o.status)) return new Response('Not found', { status: 404 });
   const h = new Headers();
   h.set('Cache-Control', 'public, max-age=31536000, immutable');
   h.set('X-Content-Type-Options', 'nosniff');

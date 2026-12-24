@@ -83,6 +83,7 @@ test('upload dan pay ditolak tanpa token pemilik', async () => {
 
 test('pay -> Supabase paid, KV konsisten, URL terbuka', async () => {
   const o = await create(); await uploadAll(o);
+  assert.equal((await call('GET', `/m/${o.id}/foto1`)).status, 404, 'media belum terbuka sebelum lunas');
   const r = await pay(o);
   assert.equal(r.status, 200);
   assert.equal(rows[0].status, 'paid');
@@ -133,3 +134,18 @@ for (const hasRow of [true, false]) {
     assert.equal(rows[0].manage_token, 't');
   });
 }
+
+test('link yang diminta dipakai sebagai slug', async () => {
+  const o = (await call('POST', '/api/orders', {
+    body: JSON.stringify({ template: 'scrapbook', fields: { nama: 'Budi', dari: 'Ani', slug: 'nadira' } })
+  })).data;
+  await uploadAll(o);
+  assert.equal((await pay(o)).data.url, `${ORIGIN}/u/nadira`);
+});
+
+test('token milik order lain ditolak', async () => {
+  const a = await create(), b = await create();
+  assert.equal((await upload(a, 'foto1', b.manageToken)).status, 403);
+  assert.equal((await pay(a, b.manageToken)).status, 403);
+  assert.ok(rows.every(r => r.status === 'pending'));
+});
