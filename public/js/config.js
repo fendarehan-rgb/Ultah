@@ -1,12 +1,12 @@
 /* ==========================================================================
    Sampaikan: SATU-SATUNYA file yang perlu kamu edit.
-   Isi di bawah masih DATA CONTOH. Ganti semuanya, lalu ubah demoMode ke false.
+   Kontak dan rekening di bawah masih DATA CONTOH. Ganti dulu sebelum demoMode dimatikan.
    ========================================================================== */
 
 window.SAMPAIKAN = {
   demoMode: true,
   brand: 'Sampaikan',
-  domain: 'sampaikan.id',
+  domain: location.host + '/u',
   whatsappAdmin: '6281234567890',
   instagram: '@sampaikan.id',
   hours: '08.00 – 22.00 WIB',

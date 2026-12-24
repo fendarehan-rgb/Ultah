@@ -199,3 +199,7 @@ test('WhatsApp dan harga tidak ikut ke halaman publik', async () => {
   const cfg = JSON.stringify(buildConfig({ base: {} }, { id: o.id, fields: rows[0].fields, slug: 'budi' }, ORIGIN));
   assert.ok(!cfg.includes('6281234567890') && !cfg.includes('harga'));
 });
+
+test('copy paket tidak menjanjikan fitur yang belum ditegakkan', () => {
+  assert.doesNotMatch(JSON.stringify(pricing.packages), /abadi|selamanya|revisi|tanpa batas|aktif \d|\bjam\b|premium|timeline/i);
+});
