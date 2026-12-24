@@ -47,3 +47,120 @@
 .editor-media-name{display:block;margin-top:.25rem;font-size:.75rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editor-media-thumb.ico{font-size:1.5rem}
 @media(max-width:899px){.editor-frame-wrap{height:min(74vh,640px);min-height:480px}}
+
+/* ===== 2026 storefront motion layer ===== */
+:root{
+  --accent:#8b5cf6;
+  --accent-soft:#ede9fe;
+  --shadow-soft:0 18px 50px rgba(22,19,17,.10);
+  --shadow-hover:0 28px 70px rgba(22,19,17,.18);
+}
+body{overflow-x:hidden}
+.hero{position:relative;isolation:isolate}
+.hero:before{content:"";position:absolute;inset:8% auto auto 55%;width:22rem;height:22rem;background:radial-gradient(circle,var(--accent-soft),transparent 68%);filter:blur(8px);opacity:.7;z-index:-1;pointer-events:none}
+.hero h1{letter-spacing:-.035em}
+.btn{transition:transform .22s ease,box-shadow .22s ease,background-color .22s ease,border-color .22s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(22,19,17,.12)}
+.btn-solid:hover{box-shadow:0 14px 28px rgba(22,19,17,.2)}
+.section-head h2{letter-spacing:-.025em}
+
+/* Template selector: tactile stacking-card carousel */
+#template-grid.grid-tpl{
+  display:flex;
+  gap:0;
+  overflow-x:auto;
+  overflow-y:visible;
+  padding:1.25rem 2rem 2.25rem;
+  margin:0 -1rem;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+}
+#template-grid.grid-tpl::-webkit-scrollbar{display:none}
+#template-grid .tpl{
+  flex:0 0 min(78vw,24rem);
+  position:relative;
+  scroll-snap-align:center;
+  margin-left:-2.4rem;
+  border-radius:22px;
+  border:1px solid rgba(226,212,195,.9);
+  box-shadow:var(--shadow-soft);
+  transform:translateY(10px) rotate(var(--card-rotate,-2deg));
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,filter .35s ease;
+  z-index:var(--card-z,1);
+}
+#template-grid .tpl:first-child{margin-left:0}
+#template-grid .tpl:nth-child(2n){--card-rotate:2deg;--card-z:2}
+#template-grid .tpl:nth-child(3n){--card-rotate:-1deg;--card-z:3}
+#template-grid .tpl:hover,#template-grid .tpl:focus-within{
+  transform:translateY(-12px) rotate(0deg) scale(1.025);
+  box-shadow:var(--shadow-hover);
+  z-index:20;
+  filter:saturate(1.04);
+}
+#template-grid .tpl.is-picked{
+  border:2px solid var(--ink);
+  box-shadow:0 24px 60px rgba(22,19,17,.18);
+}
+#template-grid .tpl-top{
+  min-height:11rem;
+  padding:1.35rem;
+  position:relative;
+  overflow:hidden;
+}
+#template-grid .tpl-top:after{
+  content:"";
+  position:absolute;
+  width:9rem;height:9rem;
+  right:-2rem;top:-2.5rem;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:50%;
+}
+#template-grid .tpl-body{padding:1.25rem}
+#template-grid .tpl .btn{border-radius:999px}
+#template-grid .tpl.is-picked:before{
+  content:"Dipilih";
+  position:absolute;
+  top:.85rem;right:.85rem;
+  z-index:4;
+  padding:.28rem .65rem;
+  border-radius:999px;
+  background:var(--ink);
+  color:var(--paper);
+  font-size:.7rem;
+  font-weight:800;
+  letter-spacing:.04em;
+}
+
+/* Price cards + number ticker */
+#package-grid .pkg{
+  position:relative;
+  border-radius:20px;
+  box-shadow:0 12px 35px rgba(22,19,17,.07);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+#package-grid .pkg:hover{transform:translateY(-7px);box-shadow:0 22px 55px rgba(22,19,17,.13)}
+#package-grid .pkg.is-rec{box-shadow:0 20px 55px rgba(92,58,33,.15)}
+.pkg-price[data-ticker]{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.ticker-in{display:inline-block;min-width:1ch;transform:translateY(.35em);opacity:0;animation:ticker-in .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes ticker-in{to{transform:translateY(0);opacity:1}}
+
+/* Subtle scroll reveal */
+.reveal-on-scroll{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal-on-scroll.is-visible{opacity:1;transform:none}
+
+/* Mobile: make the stack feel intentional rather than cramped */
+@media(max-width:759px){
+  #template-grid.grid-tpl{padding-left:1.25rem;padding-right:1.25rem}
+  #template-grid .tpl{flex-basis:82vw;margin-left:-2.8rem}
+  #template-grid .tpl:first-child{margin-left:0}
+  .hero:before{left:35%;width:17rem;height:17rem}
+}
+@media(min-width:760px){
+  #template-grid.grid-tpl{padding-left:3rem;padding-right:3rem}
+  #template-grid .tpl{flex-basis:22rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #template-grid .tpl,.btn,#package-grid .pkg,.reveal-on-scroll{transition:none!important}
+  .ticker-in{animation:none;opacity:1;transform:none}
+}
