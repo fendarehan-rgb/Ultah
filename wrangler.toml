@@ -1,4 +1,4 @@
-# Konfigurasi Worker "sampaikan" (pembuat ucapan). Kodenya ada di studio-worker/.
+# Konfigurasi Worker "sampaikan" (pembuat ucapan). Kodenya ada di studio-worker.
 # Cloudflare membangun dari akar repo, jadi file ini di sini supaya `npx wrangler deploy` langsung menemukannya.
 name = "sampaikan"
 main = "services/worker/src/index.js"
@@ -20,6 +20,18 @@ SUPABASE_MEDIA_BUCKET = "studio-media"
 [[kv_namespaces]]
 binding = "DB"
 id = "0e11bca7c72749989216fdd75d0d65f6"
+
+# Dedicated Preview config. KV is isolated from production; Supabase is temporarily shared per project decision.
+[previews.vars]
+PAGES_BASE = "https://sampaikan.fendarehan-ultah.workers.dev"
+ALLOWED_ORIGINS = "https://fendarehan-rgb.github.io"
+SUPABASE_URL = "https://hdmsyozcprwxninxbyyb.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BVJiazNZV1HxpC6_udJDmA_Hpcxybzk"
+SUPABASE_MEDIA_BUCKET = "studio-media"
+
+[[previews.kv_namespaces]]
+binding = "DB"
+id = "6f46cd9eec63428ba03f4d93b2aaf3df"
 
 # Membuat daftar template (public/templates/index.json) dan salinan toko untuk Worker (storefront.generated.js)
 [build]
