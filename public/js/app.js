@@ -132,11 +132,11 @@ var a=methods(),chosen=find(a,state.method),t=find(C.templates,state.templateId)
 var o={invoiceNo:'',sender:sender,recipient:recipient,whatsapp:phone($('#f-whatsapp').value),slug:slugify($('#f-slug').value)||slugify(recipient)||'untuk-kamu',momentDate:$('#f-date').value||'Fleksibel',song:$('#f-song').value||'Pilihan admin',message:message,templateName:t.name,packageName:p.name,addons:adds.length?adds.join(', '):'Tidak ada',paymentLabel:chosen?chosen.label:'-',total:total()};
 var btn=$('[data-action="make-invoice"]');if(btn){btn.disabled=true;btn.dataset.oldText=btn.textContent;btn.textContent='Menyimpan pesanan…'}
 try{
-var payload={template:t.backendId||t.id,fields:{nama:recipient,dari:sender,intro:state.editor.intro||'Ada kado kecil buat kamu.',ucapan:message||'Selamat ulang tahun! Semoga harimu menyenangkan.',teksVideo:state.editor.teksVideo||'Ada yang mau ku tunjukkan.',kataHadiah:state.editor.kataHadiah||'Terima kasih sudah jadi bagian dari ceritaku. Semoga semua harapanmu terwujud.',whatsapp:o.whatsapp,slug:o.slug,momentDate:o.momentDate,song:o.song,packageId:p.id,packageName:p.name,addons:adds,total:o.total}};
+var payload={template:t.backendId||t.id,fields:{nama:recipient,dari:sender,intro:state.editor.intro||'Ada kado kecil buat kamu.',ucapan:message||'Selamat ulang tahun! Semoga harimu menyenangkan.',teksVideo:state.editor.teksVideo||'Ada yang mau ku tunjukkan.',kataHadiah:state.editor.kataHadiah||'Terima kasih sudah jadi bagian dari ceritaku. Semoga semua harapanmu terwujud.',whatsapp:o.whatsapp,slug:o.slug,momentDate:o.momentDate,song:o.song,packageId:p.id,addons:checked().map(function(x){return x.id}),total:o.total}};
 var res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
 var data={};try{data=await res.json()}catch(e){}
 if(!res.ok)throw new Error(data.error||'Gagal membuat pesanan.');
-o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.token=data.manageToken;o.status=data.status;o.templateId=t.id;o.editor=state.editor;
+o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.token=data.manageToken;o.status=data.status;o.total=data.harga;o.templateId=t.id;o.packageId=p.id;o.addonIds=payload.fields.addons;o.editor=state.editor;
 await uploadMedia(o.orderId,data.manageToken);
 state.order=o;saveOrder(o);
 showOrder(o);toast('Pesanan '+o.invoiceNo+' tersimpan');
@@ -163,7 +163,7 @@ function markPaid(o,url){o.status='paid';o.url=url;saveOrder(o);showOrder(o)}
 async function syncOrder(o){
 try{var res=await fetch('/api/orders/'+encodeURIComponent(o.orderId),{cache:'no-store'});
 if(res.status===404)return dropOrder('Pesanan sudah tidak berlaku. Silakan buat pesanan baru.');
-var d=await res.json();if(res.ok&&d.url)markPaid(o,d.url);
+var d=await res.json();if(res.ok&&d.harga!=null)o.total=d.harga;if(res.ok&&d.url)markPaid(o,d.url);
 }catch(e){}
 }
 async function pay(){
@@ -174,7 +174,7 @@ var res=await fetch('/api/orders/'+encodeURIComponent(o.orderId)+'/pay',{method:
 var d={};try{d=await res.json()}catch(e){}
 if(res.status===404||res.status===410)return dropOrder(d.error||'Pesanan sudah tidak berlaku.');
 if(!res.ok||d.status!=='paid')throw new Error(d.error||'Pembayaran belum berhasil. Coba lagi.');
-markPaid(o,d.url);toast('Website ucapanmu sudah terbit');
+if(d.harga!=null)o.total=d.harga;markPaid(o,d.url);toast('Website ucapanmu sudah terbit');
 }catch(e){payError(e.message||'Pembayaran gagal. Coba lagi.');await syncOrder(o)}
 finally{btn.disabled=false;btn.textContent='Bayar sekarang (simulasi)'}
 }
@@ -188,12 +188,14 @@ if(tid&&find(C.templates,tid))state.templateId=tid;
 $('#f-template')&&($('#f-template').value=state.templateId);
 }
 }
-function init(){applyPageMode();var saved=savedOrder();if(saved){state.templateId=saved.templateId;if(saved.editor)state.editor=saved.editor}bind();renderChips();renderTemplates();renderPackages();revealSections();renderSelects();renderAddons();renderMediaFields();renderEditor();renderPayment();updateSummary();if(saved){state.order=saved;showOrder(saved);if(saved.status!=='paid')syncOrder(saved)}}
+function init(){applyPageMode();var saved=savedOrder();if(saved){state.templateId=saved.templateId;if(saved.packageId)state.packageId=saved.packageId;if(saved.editor)state.editor=saved.editor}bind();renderChips();renderTemplates();renderPackages();revealSections();renderSelects();renderAddons();if(saved&&saved.addonIds)$$('#addons input').forEach(function(i){i.checked=saved.addonIds.indexOf(i.value)>=0});renderMediaFields();renderEditor();renderPayment();updateSummary();if(saved){state.order=saved;showOrder(saved);if(saved.status!=='paid')syncOrder(saved)}}
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-action]'):null;if(!el)return;var a=el.getAttribute('data-action'),id=el.getAttribute('data-id');if(a==='filter'){state.category=el.getAttribute('data-cat');renderChips();renderTemplates()}else if(a==='pick'){state.templateId=id;location.href='/pesan?template='+encodeURIComponent(id)}else if(a==='pick-package'&&!isOrderPage()){location.href='/pesan?package='+encodeURIComponent(id)}
 else if(a==='pick-package'){state.packageId=id;$('#f-package').value=id;updateSummary();toast(find(C.packages,id).name+' dipilih');document.getElementById('pesan').scrollIntoView({behavior:'smooth'})}else if(a==='demo'){showTab(find(C.templates,id).demo);document.getElementById('demo').scrollIntoView({behavior:'smooth'})}else if(a==='tab')showTab(el.getAttribute('data-tab'));else if(a==='candle')candle();else if(a==='envelope')envelope();else if(a==='confess-yes')confess(true);else if(a==='confess-reset')confess(false);else if(a==='method')selectMethod(el.getAttribute('data-method'));else if(a==='copy')copy(el.getAttribute('data-text'),el.getAttribute('data-label'));else if(a==='to-1')step(1);else if(a==='to-2'){if(validate())step(2)}else if(a==='make-invoice')invoice();else if(a==='pay')pay();else if(a==='new-order'){clearOrder();location.href='/#katalog'}});
 $('#order-form').addEventListener('submit',function(e){e.preventDefault()});$('#f-slug').addEventListener('blur',function(){this.value=slugify(this.value)});
 // Daftar template dibaca dari folder public/templates (index.json dibuat otomatis saat deploy).
-function loadTemplates(){return fetch('/templates/index.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{templates:[]}}).catch(function(){return{templates:[]}}).then(function(j){
+function getJson(url,fallback){return fetch(url,{cache:'no-cache'}).then(function(r){return r.ok?r.json():fallback}).catch(function(){return fallback})}
+function loadTemplates(){return Promise.all([getJson('/templates/index.json',{templates:[]}),getJson('/pricing.json',{})]).then(function(res){var j=res[0],h=res[1];
+C.packages=h.packages&&h.packages.length?h.packages:[{id:'',name:'Harga belum termuat',price:0,duration:'-',desc:'Muat ulang halaman ini.',features:[]}];C.addons=h.addons||[];
 var a=(j.templates||[]).map(function(t){return{id:t.id,backendId:t.id,name:t.nama,category:t.kategori,tone:t.warna||'#161311',description:t.deskripsi||'',features:t.fitur||[],editor:t.editor||null}});
 if(!a.length)a=[{id:'',backendId:'',name:'Template belum termuat',category:'ulang-tahun',tone:'#161311',description:'Muat ulang halaman ini.',features:[]}];
 C.templates=a;state.templateId=a[0].id;C.defaults.template=a[0].id;

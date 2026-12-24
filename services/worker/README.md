@@ -14,6 +14,7 @@ menjalankan pembayaran **simulasi**, lalu menyajikan hasilnya di `https://<worke
 
 Sumber data pesanan adalah tabel Supabase `orders`; KV hanya salinan dan indeks slug. Worker **wajib** punya secret `SUPABASE_SERVICE_KEY`.
 `POST /api/orders` mengembalikan `manageToken`; upload dan `pay` harus mengirimnya di header `X-Manage-Token`.
+Harga hanya dari `public/pricing.json` (paket + tambahan), dihitung Worker dan disimpan di `orders.fields.order`. `harga` di `template.json` hanya untuk pesanan lama.
 Tes: `node --test --experimental-test-module-mocks services/worker/test/*.test.mjs`
 
 ## Deploy pertama kali

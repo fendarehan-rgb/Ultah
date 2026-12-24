@@ -4,14 +4,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 let payStatus = 'paid';
+const real = await import('../src/payments.js?real');
 mock.module('../src/payments.js', { namedExports: {
-  settlePayment: async (env, o, tpl) => ({ status: payStatus, provider: 'simulation', method: 'qris', reference: 'SIM-TEST', amount: tpl.harga })
+  settlePayment: async (...a) => ({ ...(await real.settlePayment(...a)), status: payStatus, reference: 'SIM-TEST' })
 } });
 const { default: worker } = await import('../src/index.js');
 
 globalThis.HTMLRewriter = class { on() { return this; } transform(r) { return r; } };
 const ORIGIN = 'https://w.test';
-let kv, rows, files, env;
+let kv, rows, files, env, pricing;
+const file = p => readFileSync(new URL('../../../public/' + p, import.meta.url), 'utf8');
 
 const reply = (body, status = 200) => new Response(body === null ? null : JSON.stringify(body), { status });
 globalThis.fetch = async (input, init = {}) => {
@@ -36,14 +38,15 @@ globalThis.fetch = async (input, init = {}) => {
 
 beforeEach(() => {
   payStatus = 'paid'; kv = new Map(); rows = []; files = new Set();
-  const index = readFileSync(new URL('../../../public/templates/index.json', import.meta.url), 'utf8');
+  const index = file('templates/index.json');
+  pricing = JSON.parse(file('pricing.json'));
   env = {
     SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_KEY: 'service', SUPABASE_MEDIA_BUCKET: 'media',
     DB: {
       get: async (k, t) => (kv.has(k) ? (t === 'json' ? JSON.parse(kv.get(k)) : kv.get(k)) : null),
       put: async (k, v) => { kv.set(k, v); }
     },
-    ASSETS: { fetch: async req => new Response(req.url.endsWith('index.json') ? index : '<head></head>') }
+    ASSETS: { fetch: async req => new Response(req.url.endsWith('index.json') ? index : req.url.endsWith('pricing.json') ? JSON.stringify(pricing) : '<head></head>') }
   };
 });
 
@@ -148,4 +151,49 @@ test('token milik order lain ditolak', async () => {
   assert.equal((await upload(a, 'foto1', b.manageToken)).status, 403);
   assert.equal((await pay(a, b.manageToken)).status, 403);
   assert.ok(rows.every(r => r.status === 'pending'));
+});
+
+const order = fields => call('POST', '/api/orders', { body: JSON.stringify({ template: 'scrapbook', fields: { nama: 'Budi', dari: 'Ani', ...fields } }) });
+const payAndCheck = async (o, harga) => {
+  assert.equal(o.harga, harga);
+  assert.equal(rows.at(-1).fields.order.harga, harga);
+  await uploadAll(o);
+  assert.equal((await pay(o)).data.harga, harga);
+  assert.equal(rows.at(-1).payment.amount, harga);
+  assert.equal((await call('GET', `/api/orders/${o.id}`)).data.harga, harga);
+};
+
+for (const harga of [7000, 15000, 20000]) {
+  test(`paket Rp${harga}: order dan pembayaran sama`, async () => {
+    pricing = { packages: [{ id: 'p', name: 'P', price: harga, recommended: true }], addons: [] };
+    await payAndCheck((await order({ packageId: 'p', total: harga })).data, harga);
+  });
+}
+
+test('harga asli pricing.json + tambahan tersimpan beserta pilihan pembeli', async () => {
+  const [paket] = pricing.packages, [addon] = pricing.addons, harga = paket.price + addon.price;
+  const o = (await order({ packageId: paket.id, addons: [addon.id, addon.id], total: harga, whatsapp: '6281234567890', slug: 'nadira', song: 'Lagu', momentDate: '2027-01-01' })).data;
+  await payAndCheck(o, harga);
+  assert.deepEqual(rows[0].fields.order, { packageId: paket.id, packageName: paket.name, addons: [addon.id], harga, whatsapp: '6281234567890', linkDiminta: 'nadira', momentDate: '2027-01-01', song: 'Lagu' });
+});
+
+test('harga dari client tidak dipercaya', async () => {
+  const [paket] = pricing.packages;
+  assert.equal((await order({ packageId: paket.id, total: 1 })).status, 409);
+  assert.equal((await order({ packageId: 'gratis' })).status, 400);
+  assert.equal((await order({ packageId: paket.id, addons: ['x'] })).status, 400);
+  assert.equal(rows.length, 0);
+  const o = (await order({ packageId: paket.id, harga: 1, order: { harga: 1 } })).data;
+  await uploadAll(o);
+  const r = await call('POST', `/api/orders/${o.id}/pay`, { token: o.manageToken, body: JSON.stringify({ amount: 1, harga: 1 }) });
+  assert.equal(r.data.harga, paket.price);
+});
+
+test('WhatsApp dan harga tidak ikut ke halaman publik', async () => {
+  const o = (await order({ packageId: pricing.packages[0].id, whatsapp: '6281234567890' })).data;
+  await uploadAll(o);
+  await pay(o);
+  const { buildConfig } = await import('../src/templates.js');
+  const cfg = JSON.stringify(buildConfig({ base: {} }, { id: o.id, fields: rows[0].fields, slug: 'budi' }, ORIGIN));
+  assert.ok(!cfg.includes('6281234567890') && !cfg.includes('harga'));
 });

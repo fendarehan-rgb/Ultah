@@ -1,5 +1,5 @@
 import { STORE_HTML, STORE_CSS, STORE_JS, STORE_LINK, STORE_SCRIPTS } from './storefront.generated.js';
-import { loadTemplates, buildDemoConfig, MEDIA, SLOTS, LIMITS, ALLOWED_TYPES, FIELDS, getTemplate, publicTemplate, kindOf, validateFields, buildConfig } from './templates.js';
+import { loadTemplates, buildDemoConfig, MEDIA, SLOTS, LIMITS, ALLOWED_TYPES, FIELDS, loadPricing, defaultPackage, quote, getTemplate, publicTemplate, kindOf, validateFields, buildConfig } from './templates.js';
 import { settlePayment } from './payments.js';
 
 const PENDING_TTL = 60 * 60 * 24 * 7;           // pesanan yang tidak dibayar hangus setelah 7 hari
@@ -171,8 +171,9 @@ async function route(req, env) {
   if (seg[0] !== 'api') return json({ error: 'Tidak ditemukan.' }, 404, req, env);
 
   if (p === '/api/templates' && m === 'GET') {
+    const harga = defaultPackage(await loadPricing(env, origin)).price;
     return json({
-      templates: (await loadTemplates(env, origin)).map(publicTemplate),
+      templates: (await loadTemplates(env, origin)).map(t => ({ ...publicTemplate(t), harga })),
       fields: FIELDS, media: MEDIA, limits: LIMITS, accept: ALLOWED_TYPES
     }, 200, req, env);
   }
@@ -193,20 +194,32 @@ async function buatPesanan(req, env) {
   if (!tpl) return json({ error: 'Template tidak ditemukan.' }, 400, req, env);
   const { values, errors } = validateFields(body.fields);
   if (Object.keys(errors).length) return json({ error: Object.values(errors)[0], errors }, 400, req, env);
-  if (typeof body.fields?.slug === 'string' && body.fields.slug.trim()) values.linkDiminta = slugify(body.fields.slug);
+  const input = body.fields || {};
+  const q = quote(await loadPricing(env, new URL(req.url).origin), input.packageId, input.addons);
+  if (q.error) return json({ error: q.error }, 400, req, env);
+  // `total` hanya pembanding: pesanan ditolak kalau yang dilihat pembeli beda dengan harga server.
+  if (input.total !== undefined && Number(input.total) !== q.harga) return json({ error: 'Harga sudah berubah. Muat ulang halaman.' }, 409, req, env);
+  const teks = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  values.order = {
+    ...q,
+    whatsapp: teks(input.whatsapp, 20).replace(/\D/g, ''),
+    linkDiminta: teks(input.slug, 60) ? slugify(input.slug) : '',
+    momentDate: teks(input.momentDate, 20),
+    song: teks(input.song, 200)
+  };
   const id = randomHex(16);
   const createdAt = Date.now();
   const invoiceCode = `SP-${new Date(createdAt).toISOString().slice(0, 10).replace(/-/g, '')}-${id.slice(0, 8).toUpperCase()}`;
   const order = { id, invoiceCode, template: tpl.id, fields: values, status: 'pending', createdAt, manageToken: randomToken() };
   await insertOrderRow(env, order);
   await mirrorOrder(env, order);
-  return json({ id, manageToken: order.manageToken, invoice: invoiceCode, harga: tpl.harga, status: 'pending' }, 201, req, env);
+  return json({ id, manageToken: order.manageToken, invoice: invoiceCode, harga: q.harga, status: 'pending' }, 201, req, env);
 }
 
 async function statusPesanan(req, env, id, origin) {
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
-  const out = { id: o.id, status: o.status, template: o.template };
+  const out = { id: o.id, status: o.status, template: o.template, harga: o.payment?.amount ?? o.fields.order?.harga };
   if (PAID.has(o.status)) { out.slug = o.slug; out.url = `${origin}/u/${o.slug}`; }
   return json(out, 200, req, env);
 }
@@ -265,7 +278,7 @@ async function bayar(req, env, id, origin) {
   const pay = await settlePayment(env, o, tpl, body);
   if (pay.status !== 'paid') return json({ status: pay.status, paymentUrl: pay.paymentUrl || null }, 202, req, env);
 
-  const slug = await allocateSlug(env, o.fields.linkDiminta || o.fields.nama, id);
+  const slug = await allocateSlug(env, o.fields.order?.linkDiminta || o.fields.nama, id);
   // Update bersyarat: hanya pesanan yang masih pending yang bisa menjadi paid.
   const [row] = await updateOrderRow(env, `id=eq.${id}&status=eq.pending`, {
     status: 'paid', slug, paid_at: new Date().toISOString(), payment: { ...pay, media: have }
@@ -275,7 +288,7 @@ async function bayar(req, env, id, origin) {
   await mirrorOrder(env, paid);
   return json(hasil(paid, origin), 200, req, env);
 }
-const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${origin}/u/${o.slug}`, manageToken: o.manageToken, reference: o.payment?.reference });
+const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${origin}/u/${o.slug}`, manageToken: o.manageToken, harga: o.payment?.amount, reference: o.payment?.reference });
 
 /* ---------- toko (storefront): disajikan dari string hasil scripts/embed-storefront.mjs ---------- */
 // Penting: replace() memakai fungsi, bukan string, supaya "$$" di dalam JS tidak ikut diubah.

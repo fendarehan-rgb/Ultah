@@ -77,7 +77,8 @@ export function buildConfig(tpl, order, origin) {
   const has = slot => !Array.isArray(order.media) || order.media.includes(slot);   // pesanan lama tanpa catatan: anggap ada
   return {
     ...tpl.base,
-    ...order.fields,
+    // Hanya kolom template: data pesanan (WhatsApp, paket, harga) tidak boleh ikut ke halaman publik.
+    ...Object.fromEntries(FIELDS.filter(f => f.key in order.fields).map(f => [f.key, order.fields[f.key]])),
     foto: ['foto1', 'foto2', 'foto3'].map(url),
     // Lagu opsional: kalau tidak diunggah, pakai lagu contoh bawaan (bukan file pelanggan).
     lagu1: has('lagu1') ? url('lagu1') : `${origin}/templates/_contoh/lagu1.mp3`,
@@ -99,4 +100,25 @@ export function buildDemoConfig(tpl, origin) {
     lagu1: `${m}/lagu1.mp3`, video: `${m}/video.mp4`, lagu2: `${m}/lagu2.mp3`,
     wishesApi: `${origin}/api/s/demo/wish`
   };
+}
+
+/* ---------- harga: satu sumber, public/pricing.json ---------- */
+export async function loadPricing(env, origin) {
+  const res = await env.ASSETS.fetch(new Request(origin + '/pricing.json'));
+  if (!res.ok) throw new Error('pricing.json tidak bisa dimuat');
+  const p = await res.json();
+  const ok = x => x && x.id && Number.isInteger(x.price) && x.price >= 0;
+  if (!p.packages?.length || !p.packages.every(ok) || !(p.addons || []).every(ok)) throw new Error('pricing.json tidak valid');
+  return { packages: p.packages, addons: p.addons || [] };
+}
+export const defaultPackage = p => p.packages.find(x => x.recommended) || p.packages[0];
+
+// Harga dihitung dari ID saja; angka kiriman browser tidak pernah dipakai.
+export function quote(pricing, packageId, addonIds) {
+  const paket = packageId ? pricing.packages.find(x => x.id === packageId) : defaultPackage(pricing);
+  if (!paket) return { error: 'Paket tidak ditemukan.' };
+  const ids = [...new Set(Array.isArray(addonIds) ? addonIds : [])];
+  const addons = ids.map(id => pricing.addons.find(a => a.id === id));
+  if (addons.some(a => !a)) return { error: 'Tambahan tidak ditemukan.' };
+  return { packageId: paket.id, packageName: paket.name, addons: ids, harga: addons.reduce((n, a) => n + a.price, paket.price) };
 }
