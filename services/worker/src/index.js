@@ -7,6 +7,8 @@ const ID_RE = /^[a-f0-9]{32}$/;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const RESERVED = new Set(['api', 'm', 'u', 'c', 'demo', 'buat', 'admin', 'static', 'assets', 'favicon-ico', 'robots-txt']);
 const MAX_WISHES = 50;
+// Status yang berarti sudah dibayar. 'cancelled' dan 'pending' tidak pernah boleh terbit.
+const PAID = new Set(['paid', 'processing', 'completed']);
 
 /* ---------- util ---------- */
 function corsHeaders(req, env) {
@@ -40,7 +42,8 @@ async function allocateSlug(env, name, id) {
   const base = slugify(name);
   for (let i = 1; i <= 60; i++) {
     const s = i === 1 ? base : `${base}-${i}`;
-    if (!(await env.DB.get(`slug:${s}`))) { await env.DB.put(`slug:${s}`, id); return s; }
+    const owner = await env.DB.get(`slug:${s}`);
+    if (!owner || owner === id) { await env.DB.put(`slug:${s}`, id); return s; }
   }
   const s = `${base}-${randomHex(3)}`;
   await env.DB.put(`slug:${s}`, id);
@@ -59,26 +62,88 @@ async function terlaluSering(req, env, nama, maks) {
   return null;
 }
 
-const getOrder = async (env, id) => (ID_RE.test(id) ? await env.DB.get(`order:${id}`, 'json') : null);
+/* ---------- data pesanan: Supabase "orders" adalah sumber kebenaran, KV hanya salinan ---------- */
+function toRow(o) {
+  const iso = t => (t ? new Date(t).toISOString() : null);
+  return {
+    id: o.id,
+    invoice_code: o.invoiceCode || `SP-LEGACY-${o.id}`,
+    template: o.template,
+    fields: o.fields,
+    status: o.status,
+    slug: o.slug || null,
+    manage_token: o.manageToken || null,
+    payment: o.payment ? { ...o.payment, media: o.media } : null,
+    created_at: iso(o.createdAt || Date.now()),
+    paid_at: iso(o.paidAt)
+  };
+}
+const fromRow = r => ({
+  id: r.id, invoiceCode: r.invoice_code, template: r.template, fields: r.fields, status: r.status,
+  slug: r.slug, manageToken: r.manage_token, payment: r.payment, media: r.payment?.media,
+  createdAt: Date.parse(r.created_at), paidAt: r.paid_at ? Date.parse(r.paid_at) : null
+});
+
+// `db: true` menandai salinan yang berasal dari Supabase (bukan data lama yang hanya ada di KV).
+const mirrorOrder = (env, o) => env.DB.put(`order:${o.id}`, JSON.stringify({ ...o, db: true }),
+  o.status === 'pending' ? { expirationTtl: PENDING_TTL } : undefined);
+
+async function orderRows(env, query, init) {
+  const res = await supabaseRest(env, `orders?${query}`, init);
+  if (!res.ok) {
+    console.error('Supabase orders request failed:', res.status, await res.text());
+    throw new Error('Gagal mengakses pesanan.');
+  }
+  return res.status === 201 ? [] : res.json();
+}
 
 async function insertOrderRow(env, order) {
-  const res = await supabaseRest(env, 'orders', {
+  await orderRows(env, 'on_conflict=id', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-    body: JSON.stringify({
-      id: order.id,
-      invoice_code: order.invoiceCode,
-      template: order.template,
-      fields: order.fields,
-      status: order.status,
-      created_at: new Date(order.createdAt).toISOString()
-    })
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(toRow(order))
   });
-  if (!res.ok) {
-    const detail = await res.text();
-    console.error('Supabase order insert failed:', detail);
-    throw new Error('Gagal menyimpan pesanan.');
+}
+
+const updateOrderRow = (env, filter, patch) => orderRows(env, filter, {
+  method: 'PATCH',
+  headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+  body: JSON.stringify(patch)
+});
+
+async function getOrder(env, id) {
+  if (!ID_RE.test(id)) return null;
+  const cached = await env.DB.get(`order:${id}`, 'json');
+  let [row] = await orderRows(env, `select=*&id=eq.${id}`);
+
+  // Data lama: kode sebelumnya hanya menulis status paid ke KV. Salin ke Supabase sekali.
+  if (cached && !cached.db) {
+    if (!row) {
+      await insertOrderRow(env, cached);
+      [row] = await orderRows(env, `select=*&id=eq.${id}`);
+    } else if (row.status === 'pending' && cached.status === 'paid') {
+      const { status, slug, manage_token, payment, paid_at } = toRow(cached);
+      [row] = await updateOrderRow(env, `id=eq.${id}&status=eq.pending`, { status, slug, manage_token, payment, paid_at });
+    }
   }
+  if (!row) return null;
+  const o = fromRow(row);
+  if (!cached?.db || cached.status !== o.status) await mirrorOrder(env, o);
+  return o;
+}
+
+const expired = o => o.status === 'pending' && Date.now() - o.createdAt > PENDING_TTL * 1000;
+const isOwner = (req, o) => !!o.manageToken && req.headers.get('X-Manage-Token') === o.manageToken;
+
+async function publishedOrder(env, slug) {
+  if (!SLUG_RE.test(slug)) return null;
+  let id = await env.DB.get(`slug:${slug}`);
+  if (!id) {   // KV bersifat eventual consistent; cek Supabase juga.
+    const [row] = await orderRows(env, `select=id&slug=eq.${encodeURIComponent(slug)}&limit=1`);
+    id = row?.id;
+  }
+  const o = id && await getOrder(env, id);
+  return o && PAID.has(o.status) && o.slug === slug ? o : null;
 }
 
 /* ---------- router ---------- */
@@ -131,17 +196,17 @@ async function buatPesanan(req, env) {
   const id = randomHex(16);
   const createdAt = Date.now();
   const invoiceCode = `SP-${new Date(createdAt).toISOString().slice(0, 10).replace(/-/g, '')}-${id.slice(0, 8).toUpperCase()}`;
-  const order = { id, invoiceCode, template: tpl.id, fields: values, status: 'pending', createdAt };
+  const order = { id, invoiceCode, template: tpl.id, fields: values, status: 'pending', createdAt, manageToken: randomToken() };
   await insertOrderRow(env, order);
-  await env.DB.put(`order:${id}`, JSON.stringify(order), { expirationTtl: PENDING_TTL });
-  return json({ id, invoice: invoiceCode, harga: tpl.harga, status: 'pending' }, 201, req, env);
+  await mirrorOrder(env, order);
+  return json({ id, manageToken: order.manageToken, invoice: invoiceCode, harga: tpl.harga, status: 'pending' }, 201, req, env);
 }
 
 async function statusPesanan(req, env, id, origin) {
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
   const out = { id: o.id, status: o.status, template: o.template };
-  if (o.status === 'paid') { out.slug = o.slug; out.url = `${origin}/u/${o.slug}`; }
+  if (PAID.has(o.status)) { out.slug = o.slug; out.url = `${origin}/u/${o.slug}`; }
   return json(out, 200, req, env);
 }
 
@@ -149,7 +214,9 @@ async function unggahMedia(req, env, id, slot) {
   const lim = await terlaluSering(req, env, 'upload', 60); if (lim) return lim;
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
-  if (o.status !== 'pending') return json({ error: 'Pesanan sudah dibayar.' }, 409, req, env);
+  if (!isOwner(req, o)) return json({ error: 'Tidak diizinkan.' }, 403, req, env);
+  if (expired(o)) return json({ error: 'Pesanan sudah hangus. Buat pesanan baru.' }, 410, req, env);
+  if (o.status !== 'pending') return json({ error: 'Pesanan sudah dibayar atau dibatalkan.' }, 409, req, env);
   if (!SLOTS.has(slot)) return json({ error: 'Slot media tidak dikenal.' }, 400, req, env);
   const kind = kindOf(slot);
   const type = (req.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
@@ -174,9 +241,12 @@ async function bayar(req, env, id, origin) {
   const lim = await terlaluSering(req, env, 'pay', 20); if (lim) return lim;
   const o = await getOrder(env, id);
   if (!o) return json({ error: 'Pesanan tidak ditemukan.' }, 404, req, env);
+  if (!isOwner(req, o)) return json({ error: 'Tidak diizinkan.' }, 403, req, env);
   const tpl = await getTemplate(env, origin, o.template);
   if (!tpl) return json({ error: 'Template pesanan ini sudah tidak tersedia.' }, 409, req, env);
-  if (o.status === 'paid') return json(hasil(o, origin), 200, req, env);   // idempoten
+  if (PAID.has(o.status)) { await mirrorOrder(env, o); return json(hasil(o, origin), 200, req, env); }   // idempoten
+  if (expired(o)) return json({ error: 'Pesanan sudah hangus. Buat pesanan baru.' }, 410, req, env);
+  if (o.status !== 'pending') return json({ error: 'Pesanan sudah dibatalkan.' }, 409, req, env);
 
   let body = {};
   try { body = await req.json(); } catch {}
@@ -195,8 +265,13 @@ async function bayar(req, env, id, origin) {
   if (pay.status !== 'paid') return json({ status: pay.status, paymentUrl: pay.paymentUrl || null }, 202, req, env);
 
   const slug = await allocateSlug(env, o.fields.nama, id);
-  const paid = { ...o, media: have, status: 'paid', slug, manageToken: randomToken(), paidAt: Date.now(), payment: pay };
-  await env.DB.put(`order:${id}`, JSON.stringify(paid));   // tanpa TTL
+  // Update bersyarat: hanya pesanan yang masih pending yang bisa menjadi paid.
+  const [row] = await updateOrderRow(env, `id=eq.${id}&status=eq.pending`, {
+    status: 'paid', slug, paid_at: new Date().toISOString(), payment: { ...pay, media: have }
+  });
+  const paid = row ? fromRow(row) : await getOrder(env, id);   // kalah cepat dari request lain
+  if (!paid || !PAID.has(paid.status)) return json({ error: 'Pesanan tidak bisa dibayar.' }, 409, req, env);
+  await mirrorOrder(env, paid);
   return json(hasil(paid, origin), 200, req, env);
 }
 const hasil = (o, origin) => ({ status: 'paid', id: o.id, slug: o.slug, url: `${origin}/u/${o.slug}`, manageToken: o.manageToken, reference: o.payment?.reference });
@@ -223,10 +298,8 @@ async function halamanUcapan(req, env, slug, origin) {
   const html404 = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidak ditemukan</title>
 <body style="font:16px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#fff8ef;color:#231a14;text-align:center"><div><h1>Ucapan tidak ditemukan</h1><p>Linknya mungkin salah atau belum dibayar.</p><p><a href="${origin}/">Buat ucapanmu sendiri</a></p></div>`;
   const notFound = () => new Response(html404, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-  if (!SLUG_RE.test(slug)) return notFound();
-  const id = await env.DB.get(`slug:${slug}`);
-  const o = id && await getOrder(env, id);
-  if (!o || o.status !== 'paid') return notFound();
+  const o = await publishedOrder(env, slug);
+  if (!o) return notFound();
   const tpl = await getTemplate(env, origin, o.template);
   if (!tpl) return notFound();
   return sajikanTemplate(env, tpl, buildConfig(tpl, o, origin), origin);
@@ -267,6 +340,8 @@ async function mediaFile(req, env, id, slot) {
   const headers = new Headers();
   const range = req.headers.get('Range');
   if (range) headers.set('Range', range);
+  headers.set('apikey', sbKey(env));
+  headers.set('Authorization', `Bearer ${sbKey(env)}`);
   const res = await fetch(supabaseObjectUrl(env, `o/${id}/${slot}`), { headers });
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502, headers: h });
   for (const [k, v] of res.headers) h.set(k, v);
@@ -292,10 +367,8 @@ async function supabaseRest(env, path, init = {}) {
 async function kirimHarapan(req, env, slug) {
   if (slug === 'demo') return json({ ok: true, demo: true }, 201, req, env);   // halaman contoh: tidak disimpan
   const lim = await terlaluSering(req, env, 'wish', 20); if (lim) return lim;
-  if (!SLUG_RE.test(slug)) return json({ error: 'Tidak ditemukan.' }, 404, req, env);
-  const id = await env.DB.get(`slug:${slug}`);
-  const o = id && await getOrder(env, id);
-  if (!o || o.status !== 'paid') return json({ error: 'Tidak ditemukan.' }, 404, req, env);
+  const o = await publishedOrder(env, slug);
+  if (!o) return json({ error: 'Tidak ditemukan.' }, 404, req, env);
   let body; try { body = await req.json(); } catch { return json({ error: 'Data tidak valid.' }, 400, req, env); }
   const wish = typeof body?.wish === 'string' ? body.wish.trim() : '';
   if (!wish) return json({ error: 'Harapan masih kosong.' }, 400, req, env);
@@ -323,7 +396,7 @@ async function kirimHarapan(req, env, slug) {
 async function daftarHarapan(req, env, id, url) {
   const o = await getOrder(env, id);
   const token = req.headers.get('X-Manage-Token') || url.searchParams.get('token') || '';
-  if (!o || o.status !== 'paid' || !o.manageToken || token !== o.manageToken) return json({ error: 'Tidak diizinkan.' }, 403, req, env);
+  if (!o || !PAID.has(o.status) || !o.manageToken || token !== o.manageToken) return json({ error: 'Tidak diizinkan.' }, 403, req, env);
   const slug = o.slug;
   const res = await supabaseRest(env, `wishes?select=wish,created_at,delivery_date&slug=eq.${encodeURIComponent(slug)}&order=created_at.desc&limit=${MAX_WISHES}`);
   if (!res.ok) {

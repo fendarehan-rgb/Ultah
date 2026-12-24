@@ -110,7 +110,7 @@ var types=spec.accept.split(',');
 if(file.type&&types.indexOf(file.type)<0)return spec.label+' memiliki format yang tidak didukung.';
 return'';
 }
-async function uploadMedia(orderId){
+async function uploadMedia(orderId,token){
 var files=$$('[data-editor-media]').map(function(input){return {input:input,spec:bySlot(EDITOR_MEDIA,input.getAttribute('data-editor-media')),file:input.files&&input.files[0]}}).filter(function(x){return!!x.file});
 if(!files.length)return;
 var status=$('#media-status'),uploaded=0;
@@ -118,7 +118,7 @@ if(status)status.textContent='Mengunggah media…';
 for(var i=0;i<files.length;i++){
 var item=files[i],problem=validateMediaFile(item.file,item.spec);
 if(problem)throw new Error(problem);
-var res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/media/'+encodeURIComponent(item.spec.slot),{method:'PUT',headers:{'Content-Type':item.file.type||'application/octet-stream'},body:item.file});
+var res=await fetch('/api/orders/'+encodeURIComponent(orderId)+'/media/'+encodeURIComponent(item.spec.slot),{method:'PUT',headers:{'Content-Type':item.file.type||'application/octet-stream','X-Manage-Token':token},body:item.file});
 var data={};try{data=await res.json()}catch(e){}
 if(!res.ok)throw new Error(data.error||'Gagal mengunggah '+item.spec.label+'.');
 uploaded++;
@@ -137,7 +137,7 @@ var res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'applic
 var data={};try{data=await res.json()}catch(e){}
 if(!res.ok)throw new Error(data.error||'Gagal membuat pesanan.');
 o.invoiceNo=data.invoice||data.id;o.orderId=data.id;o.status=data.status;state.order=o;
-await uploadMedia(o.orderId);
+await uploadMedia(o.orderId,data.manageToken);
 try{sessionStorage.setItem('sampaikan:order',JSON.stringify(o))}catch(e){}
 fillInvoice(o);step(3);toast('Pesanan '+o.invoiceNo+' tersimpan');
 }catch(e){toast(e.message||'Gagal membuat pesanan');error(e.message||'Gagal membuat pesanan.')}

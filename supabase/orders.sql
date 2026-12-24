@@ -24,17 +24,7 @@ create index if not exists orders_slug_idx
 
 alter table public.orders enable row level security;
 
-grant insert on table public.orders to anon;
-
+-- Hanya Worker (service_role, secret SUPABASE_SERVICE_KEY) yang boleh mengakses tabel ini.
+revoke all on table public.orders from anon, authenticated;
+grant select, insert, update on table public.orders to service_role;
 drop policy if exists "anon can create orders" on public.orders;
-create policy "anon can create orders"
-  on public.orders
-  for insert
-  to anon
-  with check (
-    char_length(id) = 32
-    and char_length(invoice_code) between 8 and 40
-    and template <> ''
-    and jsonb_typeof(fields) = 'object'
-    and status = 'pending'
-  );

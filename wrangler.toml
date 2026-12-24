@@ -14,7 +14,7 @@ ALLOWED_ORIGINS = "https://fendarehan-rgb.github.io"
 SUPABASE_URL = "https://hdmsyozcprwxninxbyyb.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BVJiazNZV1HxpC6_udJDmA_Hpcxybzk"
 SUPABASE_MEDIA_BUCKET = "studio-media"
-# Opsional tapi disarankan: secret SUPABASE_SERVICE_KEY (set di dashboard Cloudflare > Settings > Variables and Secrets, jangan ditulis di sini).
+# WAJIB: secret SUPABASE_SERVICE_KEY (set di dashboard Cloudflare > Settings > Variables and Secrets, jangan ditulis di sini).
 
 # Data pesanan dan indeks slug (media dan harapan ada di Supabase).
 [[kv_namespaces]]
