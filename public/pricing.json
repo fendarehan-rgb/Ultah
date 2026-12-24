@@ -3,7 +3,7 @@
     {
       "id": "pkg-manis",
       "name": "Paket Manis",
-      "price": 35000,
+      "price": 7000,
       "duration": "Aktif 3 bulan",
       "desc": "Untuk ucapan singkat yang praktis.",
       "features": [
@@ -17,7 +17,7 @@
     {
       "id": "pkg-istimewa",
       "name": "Paket Istimewa",
-      "price": 55000,
+      "price": 15000,
       "duration": "Aktif 1 tahun",
       "recommended": true,
       "desc": "Fitur interaktif lengkap dan galeri lebih luas.",
@@ -30,9 +30,9 @@
       ]
     },
     {
-      "id": "pkg-abadi",
-      "name": "Paket Abadi",
-      "price": 85000,
+      "id": "pkg-romantis",
+      "name": "Paket Romantis",
+      "price": 20000,
       "duration": "Aktif selamanya",
       "desc": "Disimpan tanpa batas waktu.",
       "features": [

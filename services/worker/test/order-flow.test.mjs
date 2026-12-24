@@ -163,10 +163,12 @@ const payAndCheck = async (o, harga) => {
   assert.equal((await call('GET', `/api/orders/${o.id}`)).data.harga, harga);
 };
 
-for (const harga of [7000, 15000, 20000]) {
-  test(`paket Rp${harga}: order dan pembayaran sama`, async () => {
-    pricing = { packages: [{ id: 'p', name: 'P', price: harga, recommended: true }], addons: [] };
-    await payAndCheck((await order({ packageId: 'p', total: harga })).data, harga);
+for (const [id, nama, harga] of [['pkg-manis', 'Paket Manis', 7000], ['pkg-istimewa', 'Paket Istimewa', 15000], ['pkg-romantis', 'Paket Romantis', 20000]]) {
+  test(`${nama} Rp${harga}: pricing.json = order = pembayaran`, async () => {
+    assert.equal(pricing.packages.find(p => p.id === id).price, harga);
+    await payAndCheck((await order({ packageId: id, total: harga })).data, harga);
+    assert.equal(rows.at(-1).fields.order.packageId, id);
+    assert.equal(rows.at(-1).fields.order.packageName, nama);
   });
 }
 
