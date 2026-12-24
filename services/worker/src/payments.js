@@ -16,6 +16,6 @@ export async function settlePayment(env, order, tpl, body) {
     provider: PAYMENT_MODE,
     method: String(body?.method || 'simulasi').slice(0, 30),
     reference: 'SIM-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
-    amount: tpl.harga
+    amount: order.fields.order?.harga ?? tpl.harga   // fallback: pesanan lama tanpa paket
   };
 }

@@ -298,7 +298,7 @@ $('#back3').onclick = () => { if (!busy) show(2); };
 function put(slot, rec, onProg) {
   return new Promise((res, rej) => {
     const x = new XMLHttpRequest(); x.open('PUT', API + '/api/orders/' + order.id + '/media/' + slot);
-    x.setRequestHeader('Content-Type', rec.type);
+    x.setRequestHeader('Content-Type', rec.type); x.setRequestHeader('X-Manage-Token', order.token);
     x.upload.onprogress = e => e.lengthComputable && onProg(e.loaded);
     x.onload = () => { if (x.status >= 200 && x.status < 300) res(); else { let m = 'Gagal mengunggah ' + slot + '.'; try { m = JSON.parse(x.responseText).error || m; } catch (e) {} rej(new Error(m)); } };
     x.onerror = () => rej(new Error('Koneksi terputus saat mengunggah. Coba lagi.'));
@@ -313,7 +313,7 @@ $('#payBtn').onclick = async () => {
       txt.textContent = 'Menyiapkan pesanan...'; bar.style.width = '2%';
       const f = {}; meta.fields.forEach(x => f[x.key] = ($('#f_' + x.key).value || '').trim());
       const d = await j('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ template: tpl.id, fields: f }) });
-      order = { id: d.id, tpl: tpl.id, done: {} };
+      order = { id: d.id, token: d.manageToken, tpl: tpl.id, done: {} };
     }
     const slots = meta.media.map(m => m.slot), total = slots.reduce((a, s) => a + files[s].file.size, 0);
     let base = slots.filter(s => order.done[s]).reduce((a, s) => a + files[s].file.size, 0);
@@ -326,7 +326,7 @@ $('#payBtn').onclick = async () => {
     }
     txt.textContent = 'Memproses pembayaran...'; bar.style.width = '98%';
     const method = (document.querySelector('input[name=m]:checked') || {}).value || 'qris';
-    const r = await j('/api/orders/' + order.id + '/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method }) });
+    const r = await j('/api/orders/' + order.id + '/pay', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Manage-Token': order.token }, body: JSON.stringify({ method }) });
     if (r.status !== 'paid') throw new Error('Pembayaran belum selesai. Coba lagi.');
     bar.style.width = '100%';
     const rec = { id: r.id, url: r.url, slug: r.slug, token: r.manageToken, nama: values.nama.trim() };

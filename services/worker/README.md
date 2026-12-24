@@ -12,6 +12,11 @@ menjalankan pembayaran **simulasi**, lalu menyajikan hasilnya di `https://<worke
 6. `GET /m/:id/:slot` → file media (mendukung Range, jadi video bisa di-seek di iOS).
 7. Harapan penerima: `POST /api/s/:slug/wish`; pemilik membacanya lewat `GET /api/orders/:id/wishes` + token.
 
+Sumber data pesanan adalah tabel Supabase `orders`; KV hanya salinan dan indeks slug. Worker **wajib** punya secret `SUPABASE_SERVICE_KEY`.
+`POST /api/orders` mengembalikan `manageToken`; upload dan `pay` harus mengirimnya di header `X-Manage-Token`.
+Harga hanya dari `public/pricing.json` (paket + tambahan), dihitung Worker dan disimpan di `orders.fields.order`. `harga` di `template.json` hanya untuk pesanan lama.
+Tes: `node --test --experimental-test-module-mocks services/worker/test/*.test.mjs`
+
 ## Deploy pertama kali
 Butuh akun Cloudflare dengan **R2 sudah diaktifkan** (Dashboard → R2) dan bucket `ultah-studio-media`.
 KV sudah dibuat (`sampaikan-db`, id-nya ada di `wrangler.toml`).
