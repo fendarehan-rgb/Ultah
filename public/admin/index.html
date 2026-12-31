@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; img-src 'self' blob:; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Pesanan · Sampaikan</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script defer src="/admin/admin.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a href="/">✽ Sampaikan</a><span>ADMIN</span><button id="exit" hidden>Keluar</button></div></header>
+<main class="wrap">
+  <form id="login" class="card">
+    <h1>Masuk sebagai admin</h1>
+    <p>Gunakan akun Supabase Auth yang terdaftar untuk mengelola pesanan.</p>
+    <label>Email<input type="email" autocomplete="username" id="email" required></label>
+    <label>Kata sandi<input type="password" autocomplete="current-password" id="password" required></label>
+    <button class="primary">Masuk</button>
+    <p id="login-error" role="alert"></p>
+  </form>
+  <section id="orders" hidden>
+    <div class="line"><h1>Pesanan</h1><button id="refresh">↻ Perbarui</button></div>
+    <p>Mode simulasi · Status lunas tidak menandakan uang diterima.</p>
+    <form id="filters">
+      <input id="invoice" type="search" placeholder="Cari nomor invoice…" aria-label="Nomor invoice" maxlength="60">
+      <select id="status" aria-label="Status pembayaran"><option value="">Semua status</option><option value="pending">Menunggu</option><option value="paid">Lunas</option><option value="expired">Kedaluwarsa</option><option value="cancelled">Dibatalkan</option></select>
+      <button class="primary">Cari</button>
+    </form>
+    <div id="result" role="status"></div>
+    <div id="list" class="card"></div>
+    <nav><button id="prev">← Sebelumnya</button><span id="page"></span><button id="next">Berikutnya →</button></nav>
+  </section>
+</main>
+<dialog id="detail" aria-labelledby="title">
+  <div class="line"><h2 id="title">Detail pesanan</h2><button id="close">Tutup</button></div>
+  <div id="content"></div>
+</dialog>
+</body>
+</html>
