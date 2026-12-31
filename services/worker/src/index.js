@@ -1,3 +1,4 @@
+import { serviceHeaders } from './supabase.js';
 import { admin } from './admin.js';
 import { STORE_HTML, STORE_CSS, STORE_JS, STORE_LINK, STORE_SCRIPTS } from './storefront.generated.js';
 import { loadTemplates, buildDemoConfig, MEDIA, SLOTS, LIMITS, ALLOWED_TYPES, FIELDS, loadPricing, defaultPackage, quote, getTemplate, publicTemplate, kindOf, validateFields, buildConfig } from './templates.js';
@@ -92,8 +93,10 @@ const mirrorOrder = (env, o) => env.DB.put(`order:${o.id}`, JSON.stringify({ ...
 async function orderRows(env, query, init) {
   const res = await supabaseRest(env, `orders?${query}`, init);
   if (!res.ok) {
-    console.error('Supabase orders request failed:', res.status, await res.text());
-    throw new Error('Gagal mengakses pesanan.');
+    const body = await res.json().catch(() => null);
+    const code = /^(PGRST[0-9]{3}|[0-9A-Z]{5})$/.test(body?.code) ? body.code : undefined;
+    console.error('Supabase orders request failed', res.status, code);
+    throw Object.assign(new Error('Gagal mengakses pesanan.'), {status:res.status, code});
   }
   return res.status === 201 ? [] : res.json();
 }
@@ -243,7 +246,7 @@ async function unggahMedia(req, env, id, slot) {
   const storageUrl = supabaseObjectUrl(env, `o/${id}/${slot}`);
   const up = await fetch(storageUrl, {
     method: 'POST',
-    headers: { 'apikey': sbKey(env), 'Authorization': `Bearer ${sbKey(env)}`, 'Content-Type': type, 'x-upsert': 'true' },
+    headers: serviceHeaders(env, { 'Content-Type': type, 'x-upsert': 'true' }),
     body: req.body
   });
   if (!up.ok) {
@@ -271,7 +274,7 @@ async function bayar(req, env, id, origin) {
   for (const m of MEDIA) {
     const head = await fetch(supabaseObjectUrl(env, `o/${id}/${m.slot}`), {
       method: 'HEAD',
-      headers: { 'apikey': sbKey(env), 'Authorization': `Bearer ${sbKey(env)}` }
+      headers: serviceHeaders(env)
     });
     if (head.ok) have.push(m.slot); else if (!m.optional) missing.push(m.slot);
   }
@@ -355,11 +358,9 @@ async function mediaFile(req, env, id, slot) {
   h.set('X-Content-Type-Options', 'nosniff');
   h.set('Access-Control-Allow-Origin', '*');
   h.set('Cross-Origin-Resource-Policy', 'cross-origin');
-  const headers = new Headers();
+  const headers = serviceHeaders(env);
   const range = req.headers.get('Range');
   if (range) headers.set('Range', range);
-  headers.set('apikey', sbKey(env));
-  headers.set('Authorization', `Bearer ${sbKey(env)}`);
   const res = await fetch(supabaseObjectUrl(env, `o/${id}/${slot}`), { headers });
   if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502, headers: h });
   for (const [k, v] of res.headers) h.set(k, v);
@@ -367,17 +368,12 @@ async function mediaFile(req, env, id, slot) {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
-// Kunci service (secret Cloudflare) dipakai jika ada, supaya RLS/policy anon bisa ditutup rapat. Tanpa itu, jatuh ke kunci publik.
-const sbKey = env => env.SUPABASE_SERVICE_KEY || env.SUPABASE_PUBLISHABLE_KEY;
-
 function supabaseObjectUrl(env, path) {
   return `${env.SUPABASE_URL}/storage/v1/object/${env.SUPABASE_MEDIA_BUCKET}/${path}`;
 }
 
 async function supabaseRest(env, path, init = {}) {
-  const headers = new Headers(init.headers || {});
-  headers.set('apikey', sbKey(env));
-  headers.set('Authorization', `Bearer ${sbKey(env)}`);
+  const headers = serviceHeaders(env, init.headers);
   return fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
 }
 

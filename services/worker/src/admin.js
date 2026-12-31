@@ -1,3 +1,4 @@
+import { serviceHeaders } from './supabase.js';
 import { ALLOWED_TYPES, MEDIA } from './templates.js';
 
 const pageSize = 20;
@@ -15,7 +16,7 @@ export async function admin(req, env, {orderRows, supabaseObjectUrl, paid, ttl})
   const path = url.pathname;
   if (req.method !== 'GET') return fail(405, 'Hanya akses baca.');
   const required = ['ADMIN_USER_ID', 'SUPABASE_SERVICE_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_URL'];
-  const missing = required.filter(name => !env[name]?.trim());
+  const missing = required.filter(name => typeof env[name] !== 'string' || !env[name].trim());
   if (missing.length) {
     return fail(503, 'Konfigurasi Worker belum lengkap. Periksa ' + missing.join(', ') +
       ' di Variables and Secrets untuk deployment ini. Pengaturan preview dan produksi terpisah.');
@@ -25,11 +26,19 @@ export async function admin(req, env, {orderRows, supabaseObjectUrl, paid, ttl})
   }
   const authorization = req.headers.get('Authorization');
   if (!/^Bearer [^\s]+$/.test(authorization || '')) return fail(401, 'Silakan masuk.');
-  const user = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
-    headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY, authorization}, redirect:'error'
-  });
-  if (!user.ok) return user.status >= 500 ? fail(502, 'Layanan login tidak tersedia.') : fail(401, 'Sesi berakhir. Masuk kembali.');
-  if ((await user.json()).id !== env.ADMIN_USER_ID.trim()) return fail(403, 'Akun ini tidak memiliki akses admin.');
+  let user;
+  try {
+    const response = await fetch(env.SUPABASE_URL + '/auth/v1/user', {
+      headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY, authorization}, redirect:'manual'
+    });
+    if (response.status === 401 || response.status === 403) return fail(401, 'Sesi berakhir. Masuk kembali.');
+    if (response.status === 429) return fail(429, 'Terlalu banyak permintaan login. Coba lagi nanti.');
+    if (!response.ok) return fail(502, 'Supabase Auth gagal memeriksa sesi (' + response.status + ').');
+    user = await response.json();
+  } catch {
+    return fail(502, 'Worker gagal menghubungi Supabase Auth untuk memeriksa sesi. Coba lagi.');
+  }
+  if (!user?.id || user.id !== env.ADMIN_USER_ID.trim()) return fail(403, 'Akun ini tidak memiliki akses admin.');
 
   const detail = path.match(/^\/api\/admin\/orders\/([a-f0-9]{32})(?:\/media\/([a-z0-9]+))?$/);
   if (!detail && path !== '/api/admin/orders') return fail(404, 'Tidak ditemukan.');
@@ -58,11 +67,24 @@ export async function admin(req, env, {orderRows, supabaseObjectUrl, paid, ttl})
       else return fail(400,'Status tidak valid.');
     }
   }
-  const rows = await orderRows(env, query.toString());
+  let rows;
+  try {
+    rows = await orderRows(env, query.toString());
+    if (!Array.isArray(rows)) throw new Error('Invalid orders response');
+  } catch (err) {
+    if (err.code === '42501' || err.status === 403)
+      return fail(502, 'Supabase menolak akses tabel orders. Periksa izin service_role dan SUPABASE_SERVICE_KEY.');
+    if (err.status === 401)
+      return fail(502, 'Supabase menolak kunci Worker. Periksa SUPABASE_SERVICE_KEY untuk proyek ini.');
+    if (['42P01','42703','PGRST204','PGRST205'].includes(err.code) || err.status === 404)
+      return fail(502, 'Tabel orders atau kolomnya tidak ditemukan. Periksa skema di supabase/orders.sql.');
+    return fail(502, 'Sesi admin valid, tetapi pesanan gagal dimuat dari Supabase. Coba lagi.');
+  }
   function summary(r) {
+    const fields = r.fields || {};
     return {
       id:r.id, invoice:r.invoice_code, template:r.template, created:r.created_at,
-      sender:r.fields.dari, recipient:r.fields.nama, amount:r.fields.order?.harga ?? r.payment?.amount,
+      sender:fields.dari, recipient:fields.nama, amount:fields.order?.harga ?? r.payment?.amount,
       status:r.status==='pending' && Date.now()-Date.parse(r.created_at)>ttl*1000 ? 'expired' : r.status
     };
   }
@@ -72,16 +94,15 @@ export async function admin(req, env, {orderRows, supabaseObjectUrl, paid, ttl})
   if (detail[2]) {
     const spec = MEDIA.find(m=>m.slot===detail[2]);
     if (!spec) return fail(404,'Media tidak dikenal.');
-    const key = env.SUPABASE_SERVICE_KEY;
     const file = await fetch(supabaseObjectUrl(env,'o/'+row.id+'/'+spec.slot), {
-      headers:{apikey:key,Authorization:'Bearer '+key},redirect:'error'
+      headers:serviceHeaders(env),redirect:'manual'
     });
     if ([400,404].includes(file.status)) return fail(404,'File belum diunggah.');
     const type = file.headers.get('Content-Type')?.split(';')[0];
     if (!file.ok || !ALLOWED_TYPES[spec.kind].includes(type)) return fail(502,'Media tidak tersedia.');
     return new Response(file.body,{headers:{...privateHeaders,'Content-Type':type}});
   }
-  const f=row.fields, info=f.order || {};
+  const f=row.fields || {}, info=f.order || {};
   return reply({
     ...summary(row), paidAt:row.paid_at, method:row.payment?.method, provider:row.payment?.provider,
     site:paid.has(row.status) && row.slug ? '/u/'+encodeURIComponent(row.slug) : null,
