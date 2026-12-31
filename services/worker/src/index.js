@@ -1,3 +1,4 @@
+import { admin } from './admin.js';
 import { STORE_HTML, STORE_CSS, STORE_JS, STORE_LINK, STORE_SCRIPTS } from './storefront.generated.js';
 import { loadTemplates, buildDemoConfig, MEDIA, SLOTS, LIMITS, ALLOWED_TYPES, FIELDS, loadPricing, defaultPackage, quote, getTemplate, publicTemplate, kindOf, validateFields, buildConfig } from './templates.js';
 import { settlePayment } from './payments.js';
@@ -160,6 +161,7 @@ async function route(req, env) {
   const seg = p.split('/').filter(Boolean);
   const origin = url.origin;
 
+  if (p.startsWith('/api/admin/')) return admin(req, env, {orderRows, supabaseObjectUrl, paid:PAID, ttl:PENDING_TTL});
   if (m === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req, env) });
   if ((p === '/' || p === '/index.html') && m === 'GET') return halamanUtama(env, origin, false);
   if (p === '/pesan' && m === 'GET') return halamanUtama(env, origin, true);

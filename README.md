@@ -54,7 +54,7 @@ Contoh `template.json`:
 **Satu-satunya sumber tampilan toko adalah `public/`** (`index.html`, `css/style.css`, `js/app.js`, `js/config.js`).
 - `/` disajikan langsung sebagai aset statis dari `public/`.
 - `/pesan` disajikan Worker dari salinan tertanam `services/worker/src/storefront.generated.js`. File itu dibuat otomatis dari `public/` oleh `scripts/embed-storefront.mjs` (dijalankan oleh `[build]` di `wrangler.toml`). Jangan diedit tangan. Setelah mengubah `public/`, jalankan `node scripts/embed-storefront.mjs` lalu commit hasilnya.
-- Folder `dashboard/` hanya berisi halaman admin (`dashboard/admin/`) beserta CSS dan ikonnya. Salinan lama toko sudah dihapus.
+- Dashboard admin berada di `public/admin/` dan dilayani Worker di `/admin/`. Direktori lama `dashboard/` hanya menyimpan petunjuk lokasi dan ikon.
 - Pembatas laju (per IP, 1 jam): 10 pesanan, 60 unggahan, 20 pembayaran, 20 harapan. Tanggal harapan = satu tahun dari hari kirim. Lagu opsional (kosong = lagu contoh); foto 1-3 dan video wajib.
 
 ## Alur pemesanan
@@ -82,3 +82,18 @@ Editor memakai halaman template yang sama (`/c/<id>?editor=1`) di dalam iframe. 
 - `fields`: kunci data → elemen teks yang berubah saat diketik (`tpl` memakai `{v}`), dan `page` = nomor halaman di `pages`.
 - `media`: petakan `foto1`, `foto2`, `foto3` dan `video` ke elemen gambar dan video, masing-masing dengan `sel` dan indeks `page`.
 - Elemen yang terdaftar diberi garis putus-putus dan label. Ketuk teks untuk mengetik di tempat, atau ketuk foto dan video untuk memilih file. Ketuk di luar teks untuk menyimpan atau tekan Escape untuk membatalkan.
+
+## Dashboard pesanan
+
+Dashboard baca-saja tersedia di `/admin/` pada domain Worker. Gunakan domain deployment yang sama dengan toko. Akses database dan Storage dilakukan Worker setelah memverifikasi sesi Supabase Auth dan mencocokkan ID pengguna dengan konfigurasi admin.
+
+### Aktivasi
+
+1. Di proyek Supabase yang menyimpan tabel `orders`, buka **Authentication → Users**. Buat atau pilih pengguna email dan kata sandi milik admin yang sudah dikonfirmasi. Salin **User UID** dari akun itu. Akun ini terpisah dari login dashboard Supabase.
+2. Di Cloudflare **Workers & Pages → sampaikan → Settings → Variables and Secrets**, tambahkan variabel teks `ADMIN_USER_ID` dengan nilai UID tersebut. Pastikan secret `SUPABASE_SERVICE_KEY` sudah ada di Worker. Hanya gunakan publishable key untuk `SUPABASE_PUBLISHABLE_KEY`. Jangan menyimpan kata sandi atau service key di Git, HTML, atau JavaScript publik.
+3. Deploy Worker dan aset dari revisi yang sama. Jika memakai preview, atur variabel secara terpisah. Aktifkan akses hanya pada deployment tepercaya karena preview dapat memakai database produksi.
+4. Buka `/admin/`, masuk dengan akun dari langkah 1, lalu cari nomor invoice lengkap atau sebagian. Periksa bahwa akun lain ditolak. Untuk mencabut akses, hapus atau ubah `ADMIN_USER_ID` dan terapkan konfigurasi Worker.
+
+Halaman memuat 20 pesanan terbaru per halaman. Status menunggu lebih dari tujuh hari ditampilkan sebagai kedaluwarsa tanpa mengubah database. Status lunas saat ini berasal dari simulasi. Media dimuat saat tombolnya dipilih, termasuk untuk pesanan yang masih menunggu. Tautan ucapan hanya muncul untuk pesanan yang sudah terbit.
+
+Sesi disimpan dalam memori tab. Setelah memuat ulang halaman atau saat sesi habis, masuk kembali. Tombol Keluar menghapus data di tab dan meminta Supabase menutup sesi lokal. Kebijakan akses tabel tetap mengikuti `supabase/orders.sql`. Tidak diperlukan tabel tambahan.
