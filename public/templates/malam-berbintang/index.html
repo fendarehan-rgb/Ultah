@@ -627,7 +627,7 @@ function layarPenuh() {
   } catch (x) {}
 }
 /* browser hanya mengizinkan layar penuh setelah sentuhan pertama: pakai sentuhan pertama di mana saja */
-addEventListener('pointerdown', layarPenuh, { once: true, capture: true });
+if (!window.__EDITOR) addEventListener('pointerdown', layarPenuh, { once: true, capture: true });
 /* halaman pembuka: sentuhan ini mengaktifkan layar penuh dan memulai lagu 1 */
 $('#buka').onclick = () => {
   layarPenuh();

@@ -92,6 +92,10 @@
       ]
     },
     "media": {
+      "video": {
+        "sel": "#vid",
+        "page": 2
+      },
       "foto1": {
         "sel": "#fotos img",
         "index": 0,

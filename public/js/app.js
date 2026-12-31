@@ -81,88 +81,153 @@ var EDITOR_MEDIA=[
 {slot:'lagu2',kind:'audio',label:'Lagu penutup',location:'diputar saat foto dan pesan akhir',accept:AUD_ACCEPT,max:12*MB}
 ];
 function edApi(){var f=$('#template-editor-frame');try{return f&&f.contentWindow&&f.contentWindow.__editor||null}catch(e){return null}}
-function fieldSpec(key){for(var i=0;i<EDITOR_FIELDS.length;i++)if(EDITOR_FIELDS[i].key===key)return EDITOR_FIELDS[i];return null}
-function markPage(i){$$('#editor-pages button').forEach(function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i?'true':'false')})}
-function showPage(api,i){api.goto(i);markPage(i)}
-function focusField(key){var api=edApi(),f=fieldSpec(key);if(!api||!f)return;showPage(api,api.pageOf('text',key));api.focus('text',key,f.label+' · '+f.location)}
-function focusMedia(slot){var api=edApi(),m=bySlot(EDITOR_MEDIA,slot);if(!api||!m||m.kind!=='image')return;showPage(api,api.pageOf('media',slot));api.focus('media',slot)}
-function renderEditorFields(){
-var root=$('#editor-fields');if(!root)return;
-root.innerHTML='<div class="editor-fields">'+EDITOR_FIELDS.map(function(f){var v=state.editor[f.key]||'',tag=f.type==='textarea'?'textarea':'input',extra=f.type==='textarea'?' rows="4"':' type="text"';return '<label class="field editor-field"><span class="lbl"><span>'+esc(f.label)+'</span><span class="editor-loc">'+esc(f.location)+'</span></span><'+tag+' class="input" id="editor-'+esc(f.key)+'" data-editor-field="'+esc(f.key)+'" maxlength="'+f.max+'"'+extra+'>'+((tag==='textarea')?esc(v):'')+'</'+tag+'></label>'}).join('')+'</div>';
-$$('[data-editor-field]').forEach(function(input){var k=input.getAttribute('data-editor-field');input.value=state.editor[k]||'';if(k==='nama'||k==='dari'){input.required=true;input.placeholder=k==='nama'?'Contoh: Nadira':'Contoh: Raka'}input.addEventListener('focus',function(){focusField(k)});input.addEventListener('input',function(){state.editor[k]=input.value;var api=edApi();if(api){api.setText(k,input.value);api.focus('text',k,fieldSpec(k).label+' · '+fieldSpec(k).location)}})});
-}
 const mediaUrls={};
-function mediaThumb(m,file){var t=$('[data-media-thumb="'+m.slot+'"]');if(!t)return;t.textContent='';t.classList.toggle('ico',m.kind!=='image');if(m.kind==='image'){var img=document.createElement('img');img.alt=m.label;img.src=mediaUrls[m.slot];t.appendChild(img)}else{t.textContent=m.kind==='audio'?'♪':'▶'}}
-function renderEditorMedia(){
-var root=$('#editor-media');if(!root)return;
-root.innerHTML=EDITOR_MEDIA.map(function(m){var ph=m.kind==='image'?'Foto<br>'+m.slot.replace('foto',''):(m.kind==='audio'?'♪':'▶');return '<div class="editor-media-card" data-media-card="'+m.slot+'"><div class="editor-media-thumb'+(m.kind==='image'?'':' ico')+'" data-media-thumb="'+m.slot+'">'+ph+'</div><div class="editor-media-info"><strong>'+esc(m.label)+'</strong><small>'+esc(m.location)+' · maks '+formatBytes(m.max)+(m.kind==='audio'?' · opsional (kalau kosong dipakai lagu contoh)':' · wajib')+'</small><input type="file" class="editor-media-file" data-editor-media="'+m.slot+'" accept="'+esc(m.accept)+'"><span class="editor-media-name" data-media-name="'+m.slot+'"></span></div></div>'}).join('');
-$$('[data-editor-media]').forEach(function(input){
-input.addEventListener('focus',function(){focusMedia(input.getAttribute('data-editor-media'))});
-const media=bySlot(EDITOR_MEDIA,input.dataset.editorMedia);
-input.id='file-'+media.slot;
-input.required=media.kind!=='audio';
-input.setAttribute('aria-label',media.label);
-input.addEventListener('change',function(){
-  const slot=input.dataset.editorMedia,file=input.files[0],spec=bySlot(EDITOR_MEDIA,slot);
-  const problem=validateMediaFile(file,spec);
-  const card=input.closest('.editor-media-card');
-  pendingUpload=null;
-  if(mediaUrls[slot]){
-    URL.revokeObjectURL(mediaUrls[slot]);
-    delete mediaUrls[slot];
+const defaultText={...state.editor};
+const textLabel={nama:'Nama penerima',dari:'Nama pengirim'};
+const help=message=>$('#canvas-help').textContent=message;
+
+function pageTools(){
+  const api=edApi();
+  if(!api)return;
+  const root=$('#page-tools');
+  root.replaceChildren();
+  for(const {kind,key} of api.targets()){
+    const field=kind==='text'?EDITOR_FIELDS.find(f=>f.key===key):bySlot(EDITOR_MEDIA,key);
+    if(!field)continue;
+    const button=document.createElement('button');
+    button.type='button';
+    const filled=kind==='text'?state.editor[key]!==defaultText[key]:!!state.editorMedia[key];
+    button.textContent=(filled?'✓ ':'')+field.label;
+    button.onclick=()=>api.edit(kind,key);
+    root.append(button);
   }
-  if(problem||!file){
-    input.value='';
-    delete state.editorMedia[slot];
-    card.classList.remove('is-filled');
-    $('[data-media-name="'+slot+'"]').textContent='';
-    $('[data-media-thumb="'+slot+'"]').textContent=spec.label;
-    if(spec.kind==='image')bindEditorPreview();
-    if(problem)error(problem,input.id);
-  }else{
-    state.editorMedia[slot]=file;
-    if(spec.kind==='image')mediaUrls[slot]=URL.createObjectURL(file);
-    mediaThumb(spec,file);
-    $('[data-media-name="'+slot+'"]').textContent=file.name;
-    card.classList.add('is-filled');
-    const api=edApi();
-    if(api&&spec.kind==='image'){api.setMedia(slot,mediaUrls[slot]);focusMedia(slot)}
-  }
-  updateMediaCount();
-});
-});
-updateMediaCount();
 }
-function updateMediaCount(){
-  const required=EDITOR_MEDIA.filter(m=>m.kind!=='audio');
-  $('#media-count').textContent=required.filter(m=>state.editorMedia[m.slot]).length+' dari '+required.length+' file wajib dipilih';
+function showPage(api,i){
+  if(!api.pages[i])return;
+  api.goto(i);
+  const tabs=$$('#editor-pages button');
+  tabs.forEach((b,k)=>{
+    b.classList.toggle('on',k===i);
+    b.setAttribute('aria-pressed',String(k===i));
+  });
+  const bar=$('#editor-pages');
+  bar.scrollLeft=tabs[i].offsetLeft-bar.offsetLeft-(bar.clientWidth-tabs[i].offsetWidth)/2;
+  $('#page-position').textContent=(i+1)+' / '+api.pages.length+' · '+api.pages[i].label;
+  $('#prev-page').disabled=i===0;
+  $('#next-page').textContent=i===api.pages.length-1?'Periksa →':'Berikutnya →';
+  const hasMedia=api.targets().some(t=>t.kind==='media');
+  help(hasMedia?'Ketuk bingkai untuk mengganti media contoh.':'Ketuk teks bergaris untuk menulis langsung.');
+  pageTools();
+}
+function renderEditorMedia(){
+  for(const spec of EDITOR_MEDIA){
+    const input=document.createElement('input');
+    input.type='file';
+    input.accept=spec.accept;
+    input.id='file-'+spec.slot;
+    input.setAttribute('aria-label',spec.label);
+    if(spec.kind==='audio'){
+      const label=document.createElement('label');
+      label.textContent=spec.label+' · maks. '+formatBytes(spec.max);
+      label.append(input);
+      $('#music-files').append(label);
+    }else $('#editor-media').append(input);
+    input.onchange=()=>{
+      const file=input.files[0];
+      if(!file)return;
+      const problem=validateMediaFile(file,spec);
+      if(problem){input.value='';help(problem);toast(problem);return}
+      pendingUpload=null;
+      state.editorMedia[spec.slot]=file;
+      if(spec.kind!=='audio'){
+        if(mediaUrls[spec.slot])URL.revokeObjectURL(mediaUrls[spec.slot]);
+        mediaUrls[spec.slot]=URL.createObjectURL(file);
+        edApi()?.setMedia(spec.slot,mediaUrls[spec.slot]);
+      }
+      help(spec.label+' dipilih · '+file.name);
+      updateCount();
+    };
+  }
+}
+function updateCount(){
+  const photos=EDITOR_MEDIA.filter(m=>m.kind==='image'&&state.editorMedia[m.slot]).length;
+  $('#media-count').textContent=photos+'/3 foto · '+(state.editorMedia.video?1:0)+'/1 video';
+  pageTools();
 }
 window.__sampaikanPick=function(kind,key){
-if(kind==='media'){var inp=$('[data-editor-media="'+key+'"]');if(inp){var card=inp.closest('.editor-media-card');if(card)card.scrollIntoView({behavior:'smooth',block:'center'});inp.click()}}
-else{var f=$('[data-editor-field="'+key+'"]');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}}
+  if(kind==='media'){
+    const spec=bySlot(EDITOR_MEDIA,key);
+    if(!spec)return;
+    help(spec.label+' · maks. '+formatBytes(spec.max));
+    $('#file-'+key).click();
+  }
 };
-function renderPageTabs(api){var root=$('#editor-pages');if(!root)return;root.hidden=!api;if(!api)return;root.innerHTML=api.pages.map(function(p,i){return '<button type="button" data-page="'+i+'">'+esc(p.label)+'</button>'}).join('');$$('#editor-pages button').forEach(function(b){b.addEventListener('click',function(){var api=edApi();if(api)showPage(api,+b.getAttribute('data-page'))})});markPage(0)}
-function bindEditorPreview(){
-var frame=$('#template-editor-frame');if(!frame)return;
-window.__sampaikanReady=function(api){renderPageTabs(api);EDITOR_FIELDS.forEach(function(f){api.setText(f.key,state.editor[f.key]||'')});Object.keys(state.editorMedia).forEach(function(slot){var m=bySlot(EDITOR_MEDIA,slot);if(m&&m.kind==='image')api.setMedia(slot,mediaUrls[slot])});markPage(0)};
-renderPageTabs(null);
-frame.src='/c/'+encodeURIComponent(state.templateId)+'?editor=1';
-}
+window.__sampaikanText=function(key,value){
+  if(!EDITOR_FIELDS.some(f=>f.key===key))return;
+  state.editor[key]=value.trim()||defaultText[key];
+  setTimeout(pageTools,0);
+  return state.editor[key];
+};
+window.__sampaikanReady=function(api){
+  if(api!==edApi())return;
+  const tabs=$('#editor-pages');
+  tabs.replaceChildren();
+  tabs.hidden=false;
+  api.pages.forEach((page,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=page.label;
+    button.onclick=()=>showPage(api,i);
+    tabs.append(button);
+  });
+  for(const field of EDITOR_FIELDS)api.configure(field,state.editor[field.key],textLabel[field.key]);
+  for(const [slot,url] of Object.entries(mediaUrls))api.setMedia(slot,url);
+  showPage(api,0);
+  $('#next-page').disabled=false;
+};
 function refreshPreview(){
-  const t=find(C.templates,state.templateId);
-  $('#editor-template-name').textContent=t.name;
-  $('#editor-template-note').textContent='Ketuk teks atau foto untuk mengubahnya';
-  bindEditorPreview();
+  help('Memuat template…');
+  $('#editor-pages').hidden=true;
+  $('#page-tools').replaceChildren();
+  $('#page-position').textContent='';
+  $('#prev-page').disabled=$('#next-page').disabled=true;
+  const frame=$('#template-editor-frame');
+  frame.onload=()=>{
+    if(!edApi())help('Editor tidak termuat. Pilih template lain atau muat ulang halaman.');
+  };
+  frame.src='/c/'+encodeURIComponent(state.templateId)+'?editor=1';
 }
-function renderEditor(){renderEditorFields();renderEditorMedia();refreshPreview()}
+function renderEditor(){
+  renderEditorMedia();
+  updateCount();
+  $('#prev-page').onclick=()=>{const api=edApi();if(api)showPage(api,api.current()-1)};
+  $('#next-page').onclick=()=>{
+    const api=edApi();
+    if(!api)return;
+    if(api.current()+1<api.pages.length)showPage(api,api.current()+1);
+    else if(validateEditor())step(1);
+  };
+  refreshPreview();
+}
 function validateEditor(){
-  for(const key of ['nama','dari']){
-    if(!state.editor[key].trim())return error(key==='nama'?'Isi nama penerima.':'Isi nama pengirim.','editor-'+key);
+  const api=edApi();
+  if(!api){toast('Template belum siap. Muat ulang jika perlu.');return false}
+  api.finish();
+  const missing=api.pages.flatMap((_,i)=>api.targets(i)).find(({kind,key})=>
+    kind==='text'?!state.editor[key].trim():!state.editorMedia[key]);
+  if(!missing){
+    const complete=state.editor.nama.trim()&&state.editor.dari.trim()&&
+      EDITOR_MEDIA.every(m=>m.kind==='audio'||state.editorMedia[m.slot]);
+    if(!complete)toast('Template belum lengkap. Pilih template lain.');
+    return !!complete;
   }
-  for(const m of EDITOR_MEDIA){
-    if(m.kind!=='audio'&&!state.editorMedia[m.slot])return error('Pilih '+m.label.toLowerCase()+' untuk melanjutkan.','file-'+m.slot);
-  }
-  return true;
+  const {kind,key}=missing;
+  showPage(api,api.pageOf(kind,key));
+  const label=kind==='text'?textLabel[key]:bySlot(EDITOR_MEDIA,key).label;
+  help(label+' wajib diisi. Ketuk bagian yang ditandai.');
+  api.highlight(kind,key);
+  toast(label+' belum diisi');
+  return false;
 }
 function validate(){
   if(!phone($('#f-whatsapp').value))return error('Masukkan nomor WhatsApp aktif, misalnya 081234567890.','f-whatsapp');
@@ -301,9 +366,7 @@ $('#f-date').value=saved.momentDate==='Fleksibel'?'':saved.momentDate;
 $('#f-song').value=saved.song==='Pilihan admin'?'':saved.song;
 if(saved.method)selectMethod(saved.method);state.order=saved;showOrder(saved);if(saved.status!=='paid')syncOrder(saved)}else step(0,true)}
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-action]'):null;if(!el)return;var a=el.getAttribute('data-action'),id=el.getAttribute('data-id');if(a==='filter'){state.category=el.getAttribute('data-cat');renderChips();renderTemplates()}else if(a==='pick'){state.templateId=id;location.href='/pesan?template='+encodeURIComponent(id)}else if(a==='pick-package'&&!isOrderPage()){location.href='/pesan?package='+encodeURIComponent(id)}
-else if(a==='pick-package'){state.packageId=id;$('#f-package').value=id;updateSummary();toast(find(C.packages,id).name+' dipilih');document.getElementById('pesan').scrollIntoView({behavior:'smooth'})}else if(a==='demo'){showTab(find(C.templates,id).demo);document.getElementById('demo').scrollIntoView({behavior:'smooth'})}else if(a==='tab')showTab(el.getAttribute('data-tab'));else if(a==='candle')candle();else if(a==='envelope')envelope();else if(a==='confess-yes')confess(true);else if(a==='confess-reset')confess(false);else if(a==='method')selectMethod(el.getAttribute('data-method'));else if(a==='copy')copy(el.getAttribute('data-text'),el.getAttribute('data-label'));else if(a==='resume')$('.editor-panel').scrollIntoView({block:'start'});
-else if(a==='preview')$('.editor-preview').scrollIntoView({block:'start'});
-else if(a==='details'){if(validateEditor())step(1)}
+else if(a==='pick-package'){state.packageId=id;$('#f-package').value=id;updateSummary();toast(find(C.packages,id).name+' dipilih');document.getElementById('pesan').scrollIntoView({behavior:'smooth'})}else if(a==='demo'){showTab(find(C.templates,id).demo);document.getElementById('demo').scrollIntoView({behavior:'smooth'})}else if(a==='tab')showTab(el.getAttribute('data-tab'));else if(a==='candle')candle();else if(a==='envelope')envelope();else if(a==='confess-yes')confess(true);else if(a==='confess-reset')confess(false);else if(a==='method')selectMethod(el.getAttribute('data-method'));else if(a==='copy')copy(el.getAttribute('data-text'),el.getAttribute('data-label'));else if(a==='details'){if(validateEditor())step(1)}
 else if(a==='to-editor')step(0);
 else if(a==='to-1'){
   if(el.id==='edit-order'&&!state.editorMedia.foto1){
