@@ -61,11 +61,11 @@ Contoh `template.json`:
 
 Home (`/`) = etalase: hero, cara kerja, katalog template, harga, FAQ.
 Kartu template punya "Coba demo" (`/c/<id>`, tab baru) dan "Gunakan template ini" (`/pesan?template=<id>`).
-`/pesan` = pratinjau template di atas, editor di bawah, lalu detail pesanan, paket/add-on, dan pembayaran.
+`/pesan` = editor langsung, detail pesanan, konfirmasi, dan invoice.
 
 ## Live editor: bagian `editor` di `template.json`
 
-Editor memakai halaman template yang sama (`/c/<id>?editor=1`) di dalam iframe. Pelanggan hanya mengisi data terstruktur (`nama`, `intro`, `foto1`, dst.), tidak pernah HTML. Template yang tidak punya bagian `editor` tetap bisa dipakai, tanpa pratinjau langsung.
+Editor memakai halaman template yang sama (`/c/<id>?editor=1`) di dalam iframe. Pelanggan hanya mengisi data terstruktur (`nama`, `intro`, `foto1`, dst.), tidak pernah HTML. Lengkapi bagian `editor` sebelum menawarkan template untuk dipesan.
 
 ```json
 "editor": {
@@ -80,5 +80,5 @@ Editor memakai halaman template yang sama (`/c/<id>?editor=1`) di dalam iframe. 
 
 - `pages`: halaman template yang bisa dibuka lewat tab. `sel` = elemen halaman, `add` = kelas yang ditambahkan supaya isinya terlihat, `hide` = elemen yang disembunyikan.
 - `fields`: kunci data → elemen teks yang berubah saat diketik (`tpl` memakai `{v}`), dan `page` = nomor halaman di `pages`.
-- `media`: slot foto → elemen gambar yang diganti.
-- Elemen yang terdaftar diberi garis putus-putus dan label ("Foto 1 · ketuk untuk ganti"). Mengetuknya di pratinjau membuka kolom atau pemilih file yang sesuai.
+- `media`: petakan `foto1`, `foto2`, `foto3` dan `video` ke elemen gambar dan video, masing-masing dengan `sel` dan indeks `page`.
+- Elemen yang terdaftar diberi garis putus-putus dan label. Ketuk teks untuk mengetik di tempat, atau ketuk foto dan video untuk memilih file. Ketuk di luar teks untuk menyimpan atau tekan Escape untuk membatalkan.

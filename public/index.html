@@ -83,20 +83,24 @@
       <div id="order-step-0">
       <div class="template-bar">
         <label for="f-template">Template</label><select id="f-template" class="input"></select>
-        <button class="btn btn-line btn-sm" type="button" data-action="preview">Lihat pratinjau ↓</button>
       </div>
-      <div class="editor-grid order-editor" id="editor"><div class="editor-preview panel">
-        <div class="editor-preview-head"><div><strong id="editor-template-name">Malam Berbintang</strong><span id="editor-template-note">Pratinjau versi penerima</span></div><span class="editor-live">LIVE</span></div>
+      <div id="editor" class="canvas-card">
         <div class="editor-pages" id="editor-pages" role="group" aria-label="Halaman template" hidden></div>
-        <div class="editor-frame-wrap"><iframe id="template-editor-frame" title="Pratinjau template Sampaikan"></iframe></div>
-        <p class="editor-tip">💡 Ketuk bagian bergaris kuning di pratinjau: teks akan diedit di panel, foto langsung minta kamu memilih file. Pakai tab di atas untuk melihat halaman lain.</p><button type="button" class="btn btn-line btn-sm" data-action="resume">↑ Kembali ke isian</button>
-      </div><div class="editor-panel panel">
-        <div class="editor-panel-head"><h3>Untuk siapa kado ini?</h3><p class="fine">Isi kedua nama, lalu sesuaikan contoh pesan di bawah.</p></div>
-        <div id="editor-fields"></div>
-        <div class="editor-media-head"><h3>Foto, lagu, dan video</h3><p class="fine">Siapkan 3 foto dan 1 video. Dua lagu tambahan bersifat opsional.</p></div>
-        <p id="media-count" role="status"></p><div id="editor-media"></div>
-        <div class="actions"><button type="button" class="btn btn-solid" data-action="details">Lanjut ke detail →</button></div>
-      </div></div></div>
+        <p class="canvas-help" id="canvas-help" role="status">Memuat template…</p>
+        <div class="canvas-wrap"><iframe allow="fullscreen 'none'" id="template-editor-frame" title="Edit ucapan langsung di template"></iframe></div>
+        <div class="canvas-nav">
+          <button type="button" class="btn btn-line btn-sm" id="prev-page" aria-label="Halaman sebelumnya">←</button>
+          <span id="page-position" aria-live="polite"></span>
+          <button type="button" class="btn btn-solid btn-sm" id="next-page">Berikutnya →</button>
+        </div>
+        <div id="page-tools" role="group" aria-label="Ubah isi halaman"></div>
+        <div id="editor-media" hidden></div>
+        <details class="music-picker"><summary>Lagu pilihanmu (opsional)</summary><div id="music-files"></div></details>
+        <div class="canvas-footer">
+          <span id="media-count" role="status"></span>
+          <button type="button" class="btn btn-solid" data-action="details">Lanjut ke detail →</button>
+        </div>
+      </div></div>
       <div class="order-grid" hidden>
       <div class="panel">
         <form id="order-form" novalidate><div id="order-step-1"><h3>Detail website ucapan</h3><p class="fine" style="margin-bottom:1rem">Kolom bertanda * wajib diisi.</p>
