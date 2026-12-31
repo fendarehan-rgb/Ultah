@@ -83,3 +83,17 @@ test('akses media pending oleh admin terbatas ke slot valid tanpa cache publik',
   assert.equal(res.headers.get('Access-Control-Allow-Origin'),null);
   assert.equal((await call('orders/'+id+'/media/other')).status,404);
 });
+
+test('konfigurasi admin menyebut nama variabel yang hilang tanpa nilainya',async t=>{
+  const calls=backend(t);
+  for(const name of ['ADMIN_USER_ID','SUPABASE_SERVICE_KEY','SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY']){
+    const res=await call('config',null,{...env,[name]:'   '});
+    assert.equal(res.status,503);
+    const {error}=await res.json();
+    assert.ok(error.includes(name));
+    assert.doesNotMatch(error,/private-test|public-test|allowed|db\.test/);
+  }
+  const res=await call('config',null,{...env,ADMIN_USER_ID:undefined,SUPABASE_SERVICE_KEY:undefined});
+  assert.match((await res.json()).error,/ADMIN_USER_ID, SUPABASE_SERVICE_KEY/);
+  assert.equal(calls.length,0);
+});

@@ -14,8 +14,12 @@ export async function admin(req, env, {orderRows, supabaseObjectUrl, paid, ttl})
   const url = new URL(req.url);
   const path = url.pathname;
   if (req.method !== 'GET') return fail(405, 'Hanya akses baca.');
-  if (!env.ADMIN_USER_ID || !env.SUPABASE_SERVICE_KEY || !env.SUPABASE_PUBLISHABLE_KEY || !env.SUPABASE_URL)
-    return fail(503, 'Akses admin belum dikonfigurasi pada Worker.');
+  const required = ['ADMIN_USER_ID', 'SUPABASE_SERVICE_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_URL'];
+  const missing = required.filter(name => !env[name]?.trim());
+  if (missing.length) {
+    return fail(503, 'Konfigurasi Worker belum lengkap. Periksa ' + missing.join(', ') +
+      ' di Variables and Secrets untuk deployment ini. Pengaturan preview dan produksi terpisah.');
+  }
   if (path === '/api/admin/config') {
     return reply({url:env.SUPABASE_URL, key:env.SUPABASE_PUBLISHABLE_KEY});
   }
@@ -25,7 +29,7 @@ export async function admin(req, env, {orderRows, supabaseObjectUrl, paid, ttl})
     headers:{apikey:env.SUPABASE_PUBLISHABLE_KEY, authorization}, redirect:'error'
   });
   if (!user.ok) return user.status >= 500 ? fail(502, 'Layanan login tidak tersedia.') : fail(401, 'Sesi berakhir. Masuk kembali.');
-  if ((await user.json()).id !== env.ADMIN_USER_ID) return fail(403, 'Akun ini tidak memiliki akses admin.');
+  if ((await user.json()).id !== env.ADMIN_USER_ID.trim()) return fail(403, 'Akun ini tidak memiliki akses admin.');
 
   const detail = path.match(/^\/api\/admin\/orders\/([a-f0-9]{32})(?:\/media\/([a-z0-9]+))?$/);
   if (!detail && path !== '/api/admin/orders') return fail(404, 'Tidak ditemukan.');
