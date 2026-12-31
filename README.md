@@ -97,3 +97,9 @@ Dashboard baca-saja tersedia di `/admin/` pada domain Worker. Gunakan domain dep
 Halaman memuat 20 pesanan terbaru per halaman. Status menunggu lebih dari tujuh hari ditampilkan sebagai kedaluwarsa tanpa mengubah database. Status lunas saat ini berasal dari simulasi. Media dimuat saat tombolnya dipilih, termasuk untuk pesanan yang masih menunggu. Tautan ucapan hanya muncul untuk pesanan yang sudah terbit.
 
 Sesi disimpan dalam memori tab. Setelah memuat ulang halaman atau saat sesi habis, masuk kembali. Tombol Keluar menghapus data di tab dan meminta Supabase menutup sesi lokal. Kebijakan akses tabel tetap mengikuti `supabase/orders.sql`. Tidak diperlukan tabel tambahan.
+
+### Jika login berhenti sebelum pemeriksaan kata sandi
+
+Gunakan domain produksi terbaru dari **Workers & Pages → sampaikan → Domains & Routes**. Buka `/admin/` pada domain tersebut. Tautan preview dari PR dapat menunjuk ke versi lama dengan konfigurasi berbeda.
+
+Jika halaman menyebut variabel yang hilang, buka **Settings → Variables and Secrets** pada Worker produksi. Periksa nama persisnya, simpan perubahan dan terapkan deploy. Gunakan variabel runtime, bukan variabel build. UID yang sudah terhapus perlu diisi kembali. Pengaturan `keep_vars = true` mempertahankan variabel dashboard pada deploy berikutnya. Simpan `SUPABASE_SERVICE_KEY` hanya sebagai Secret. Jangan salin secret produksi ke preview untuk menguji login.

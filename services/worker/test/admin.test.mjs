@@ -19,6 +19,7 @@ function backend(t,rows=[record]){
   const calls=[];
   t.mock.method(globalThis,'fetch',async (input,options)=>{
     const url=new URL(input),headers=new Headers(options.headers);
+    if (url.pathname !== '/rest/v1/orders') assert.equal(options.redirect,'manual','Workers mendukung manual tanpa flag fetch_redirect_error');
     if(url.pathname==='/auth/v1/user'){
       assert.equal(headers.get('apikey'),'public-test');
       const auth=headers.get('authorization');
@@ -82,4 +83,66 @@ test('akses media pending oleh admin terbatas ke slot valid tanpa cache publik',
   assert.match(res.headers.get('Cache-Control'),/no-store/);
   assert.equal(res.headers.get('Access-Control-Allow-Origin'),null);
   assert.equal((await call('orders/'+id+'/media/other')).status,404);
+});
+
+test('konfigurasi admin menyebut nama variabel yang hilang tanpa nilainya',async t=>{
+  const calls=backend(t);
+  for(const name of ['ADMIN_USER_ID','SUPABASE_SERVICE_KEY','SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY']){
+    const res=await call('config',null,{...env,[name]:'   '});
+    assert.equal(res.status,503);
+    const {error}=await res.json();
+    assert.ok(error.includes(name));
+    assert.doesNotMatch(error,/private-test|public-test|allowed|db\.test/);
+  }
+  const res=await call('config',null,{...env,ADMIN_USER_ID:undefined,SUPABASE_SERVICE_KEY:undefined});
+  assert.match((await res.json()).error,/ADMIN_USER_ID, SUPABASE_SERVICE_KEY/);
+  assert.equal(calls.length,0);
+});
+
+test('kunci sb_secret hanya dikirim sebagai apikey, sesi pengguna tetap Bearer',async t=>{
+  const key='sb_secret_mock';
+  const received=[];
+  t.mock.method(globalThis,'fetch',async (input,options)=>{
+    const path=new URL(input).pathname;
+    const headers=new Headers(options.headers);
+    received.push([path,headers.get('apikey'),headers.get('authorization')]);
+    if(path==='/auth/v1/user')return Response.json({id:env.ADMIN_USER_ID});
+    if(path==='/rest/v1/orders')return Response.json([{...record,fields:null}]);
+    return new Response('file',{headers:{'Content-Type':'image/jpeg'}});
+  });
+  const res=await call('orders/'+id+'/media/foto1','admin',{...env,SUPABASE_SERVICE_KEY:' '+key+' '});
+  assert.equal(res.status,200);
+  assert.deepEqual(received,[
+    ['/auth/v1/user','public-test','Bearer admin'],
+    ['/rest/v1/orders',key,null],
+    ['/storage/v1/object/test-media/o/'+id+'/foto1',key,null]
+  ]);
+});
+
+test('masalah sesi dibedakan dari kegagalan membaca pesanan, tanpa membocorkan respons Supabase',async t=>{
+  let auth=true, failure;
+  t.mock.method(globalThis,'fetch',async input=>{
+    if(new URL(input).pathname==='/auth/v1/user'){
+      if(!auth)throw new Error('private-test');
+      return Response.json({id:env.ADMIN_USER_ID});
+    }
+    return failure();
+  });
+  for(const [status,code,pattern] of [
+    [401,'PGRST301',/SUPABASE_SERVICE_KEY/],
+    [403,'42501',/service_role/],
+    [400,'42703',/skema/],
+    [503,'',/Sesi admin valid/]
+  ]){
+    failure=()=>Response.json({message:'private-test',code},{status});
+    const res=await call('orders');
+    assert.equal(res.status,502);
+    const {error}=await res.json();
+    assert.match(error,pattern);
+    assert.doesNotMatch(error,/private-test/);
+  }
+  auth=false;
+  const res=await call('orders');
+  assert.equal(res.status,502);
+  assert.match((await res.json()).error,/Supabase Auth/);
 });

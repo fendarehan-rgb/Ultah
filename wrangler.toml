@@ -4,6 +4,9 @@ name = "sampaikan"
 main = "services/worker/src/index.js"
 compatibility_date = "2026-12-01"
 
+# Pertahankan ADMIN_USER_ID yang diatur melalui dashboard saat deploy.
+keep_vars = true
+
 [vars]
 # Alamat GitHub Pages tempat template dan halaman /buat/ berada (tanpa garis miring di akhir)
 PAGES_BASE = "https://sampaikan.fendarehan-ultah.workers.dev"
