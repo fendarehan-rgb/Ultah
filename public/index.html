@@ -18,20 +18,24 @@
   <noscript><p class="demo-bar">Katalog dan form pesanan membutuhkan JavaScript. Aktifkan JavaScript di browser.</p></noscript>
   <header class="site-header"><div class="wrap head-bar">
     <a class="brand" href="/">Sampaikan</a>
-    <nav class="nav" aria-label="Menu utama">
-      <a href="/#cara-kerja">Cara kerja</a><a href="/#katalog">Template</a><a href="/c/malam-berbintang">Demo</a><a href="/#harga">Harga</a><a href="/#faq">FAQ</a>
-    </nav>
-    <a class="btn btn-solid btn-sm" href="/#katalog">Buat kado →</a>
+    <a class="btn btn-solid btn-sm" href="/#cara-kerja">Cara pesan</a>
   </div></header>
+  <nav class="bottom-nav" aria-label="Menu utama" hidden>
+    <a href="#beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
+    <a href="#katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="10" rx="1.5"/><rect x="14" y="3" width="7" height="6" rx="1.5"/><rect x="3" y="17" width="7" height="4" rx="1.5"/><rect x="14" y="13" width="7" height="8" rx="1.5"/></svg>Template</a>
+    <a href="#harga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg>Harga</a>
+    <a href="#cara-kerja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Panduan</a>
+    <a href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.25Q12 12.5 12 14m0 3v.1"/></svg>Bantuan</a>
+  </nav>
   <main>
-    <section class="hero"><div class="wrap hero-grid">
+    <section class="hero" id="beranda"><div class="wrap hero-grid">
       <div>
         <span class="eyebrow">✦ &nbsp; Untuk hari istimewanya</span>
         <h1>Satu kado digital,<br><em>seribu</em> kenangan.</h1>
-        <p class="lead">Kumpulkan foto favorit, video, dan lagu kalian. Selipkan pesan yang selama ini ingin kamu sampaikan, lalu kirim lewat satu link.</p>
+        <p class="lead">Rangkai 3 foto, 1 video, dan ucapanmu. Bagikan lewat satu link.</p>
         <div class="row">
-          <a class="btn btn-solid" href="/#katalog">Buat kado sekarang &nbsp; →</a>
-          <a class="tour" href="/c/malam-berbintang">Lihat demo lengkap</a>
+          <a class="btn btn-solid" href="/#katalog">Pilih template →</a>
+          <a class="tour" href="/c/malam-berbintang">Lihat demo</a>
         </div>
         <p class="fine">Lihat pratinjau sebelum bayar · Bisa dibuka di HP</p>
       </div>
@@ -70,11 +74,11 @@
         <div class="gift-note"><strong>Untuk Nadira,</strong><p>Masih ingat malam kita kehujanan dan berteduh di gerobak martabak? Sejak itu, tiap hujan turun aku selalu ingat tawamu.</p><p>Semoga tahun ini kita punya lebih banyak cerita kecil seperti itu.</p><em>— Raka</em></div>
       </details>
     </div></section>
-    <section class="section section-alt" id="cara-kerja"><div class="wrap"><div class="section-head"><h2>Cara mengirim kado</h2><p>Kamu tidak perlu paham desain atau coding. Yang kamu siapkan hanya isi ucapannya.</p></div>
-      <ol class="steps"><li><strong>Pilih template</strong><span>Lihat katalog, coba demonya, lalu pilih yang paling cocok.</span></li><li><strong>Isi template secara langsung</strong><span>Atur nama, ucapan, dan foto sambil melihat posisi tampilannya.</span></li><li><strong>Lengkapi detail pesanan</strong><span>Pilih paket, isi nomor WhatsApp, dan tentukan link.</span></li><li><strong>Konfirmasi pesanan</strong><span>Periksa total dan pilih cara bayar sebelum mengunggah media.</span></li><li><strong>Terima link dan bagikan</strong><span>Dibuka dari WhatsApp, Instagram, atau browser apa saja.</span></li></ol>
+    <section class="section section-alt" id="cara-kerja" hidden><div class="wrap"><div class="section-head"><h2>Cara mengirim kado</h2><p>Siapkan 3 foto dan 1 video. Lagu boleh ditambahkan.</p></div>
+      <ol class="steps"><li><strong>Pilih template</strong><span>Coba demo di menu Template.</span></li><li><strong>Edit langsung</strong><span>Ketuk teks, foto, atau video untuk menggantinya.</span></li><li><strong>Lengkapi detail pesanan</strong><span>Pilih paket dan isi nomor WhatsApp kamu.</span></li><li><strong>Konfirmasi pesanan</strong><span>Cek total dan pilih cara bayar.</span></li><li><strong>Bagikan link</strong><span>Salin link setelah ucapan terbit.</span></li></ol>
     </div></section>
-    <section class="section" id="katalog"><div class="wrap"><div class="section-head"><h2>Pilih tema kadomu</h2><p>Pilih sesuai momennya. Semua template nyaman dibuka di layar HP.</p></div><div class="row chips" id="chips"></div><div class="grid grid-tpl" id="template-grid" aria-live="polite"></div></div></section>
-    <section class="section" id="harga"><div class="wrap"><div class="section-head"><h2>Paket dan harga</h2><p>Sekali bayar, tanpa langganan bulanan. Semua paket sudah termasuk link yang siap dibagikan. Saat ini fitur ketiga paket masih sama.</p></div><div class="grid grid-pkg" id="package-grid"></div></div></section>
+    <section class="section" id="katalog" hidden><div class="wrap"><div class="section-head"><h2>Pilih tema kadomu</h2><p>Siapkan 3 foto dan 1 video. Lagu boleh ditambahkan.</p></div><div class="row chips" id="chips"></div><div class="grid grid-tpl" id="template-grid" aria-live="polite"></div></div></section>
+    <section class="section" id="harga" hidden><div class="wrap"><div class="section-head"><h2>Paket dan harga</h2><p>Sekali bayar, termasuk link ucapan. Semua paket punya fitur yang sama.</p></div><div class="grid grid-pkg" id="package-grid"></div></div></section>
     <section class="section section-alt" id="pesan" hidden><div class="wrap"><div class="order-heading">
         <div><p class="stage-label" id="stage-label">Langkah 1 dari 4</p><h1 id="stage-title" tabindex="-1">Tulis ucapanmu</h1></div>
         <ol class="progress" id="progress" aria-label="Langkah pemesanan"><li aria-current="step">Ucapan</li><li>Detail</li><li>Konfirmasi</li><li>Invoice</li></ol>
@@ -82,52 +86,65 @@
       <p id="order-alert" role="alert"></p>
       <div id="order-step-0">
       <div class="template-bar">
-        <label for="f-template">Template</label><select id="f-template" class="input"></select>
+        <select aria-label="Template" id="f-template" class="input"></select>
+        <button type="button" class="btn btn-line btn-sm" id="check-content" aria-haspopup="dialog" disabled>Cek isian <span id="media-count"></span></button>
       </div>
       <div id="editor" class="canvas-card">
         <div class="editor-pages" id="editor-pages" role="group" aria-label="Halaman template" hidden></div>
         <p class="canvas-help" id="canvas-help" role="status">Memuat template…</p>
         <div class="canvas-wrap"><iframe allow="fullscreen 'none'" id="template-editor-frame" title="Edit ucapan langsung di template"></iframe></div>
-        <div class="canvas-nav">
+        <div class="canvas-nav" role="group" aria-label="Navigasi editor">
           <button type="button" class="btn btn-line btn-sm" id="prev-page" aria-label="Halaman sebelumnya">←</button>
+          <button type="button" class="btn btn-line btn-sm" id="open-music" aria-haspopup="dialog">♫ Lagu</button>
           <span id="page-position" aria-live="polite"></span>
           <button type="button" class="btn btn-solid btn-sm" id="next-page">Berikutnya →</button>
         </div>
         <div id="page-tools" role="group" aria-label="Ubah isi halaman"></div>
         <div id="editor-media" hidden></div>
-        <details class="music-picker"><summary>Lagu pilihanmu (opsional)</summary><div id="music-files"></div></details>
-        <div class="canvas-footer">
-          <span id="media-count" role="status"></span>
-          <button type="button" class="btn btn-solid" data-action="details">Lanjut ke detail →</button>
-        </div>
+        <dialog class="music-picker" aria-labelledby="music-title">
+          <h3 id="music-title">Lagu pilihanmu</h3>
+          <p class="fine">Opsional. Kosongkan untuk memakai lagu contoh.</p>
+          <div id="music-files"></div>
+          <form method="dialog"><button class="btn btn-solid">Selesai</button></form>
+        </dialog>
+        <dialog id="checklist" class="music-picker" aria-labelledby="check-title">
+          <h3 id="check-title">Isi wajib kadomu</h3>
+          <p class="fine">Pilih bagian untuk mengeditnya di template.</p>
+          <div id="check-items"></div>
+          <button id="check-next" type="button" class="btn btn-solid" hidden>Lanjut ke detail →</button>
+          <form method="dialog"><button class="btn btn-line">Kembali ke template</button></form>
+        </dialog>
       </div></div>
       <div class="order-grid" hidden>
       <div class="panel">
-        <form id="order-form" novalidate><div id="order-step-1"><h3>Detail website ucapan</h3><p class="fine" style="margin-bottom:1rem">Kolom bertanda * wajib diisi.</p>
-          <p class="fine">Semua paket memiliki fitur yang sama.</p><label class="field"><span class="lbl">Paket</span><select id="f-package" class="input"></select></label>
-          
-          <div class="field-2"><label class="field"><span class="lbl">No. WhatsApp kamu *</span><input id="f-whatsapp" required class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxxx"></label><label class="field"><span class="lbl">Tanggal momen</span><input id="f-date" class="input" type="date"></label></div>
-          <label class="field"><span class="lbl">Link yang diinginkan</span><span class="slug"><span><span data-bind="domain">sampaikan.id/u</span>/</span><input id="f-slug" class="input" type="text" autocomplete="off" autocapitalize="none" placeholder="nadira"></span><small>Huruf kecil, angka, dan strip. Kalau sudah dipakai, link diberi angka di belakang.</small></label>
+        <form id="order-form" novalidate><div id="order-step-1">
+          <label class="field"><span class="lbl">Paket</span><select id="f-package" class="input"></select><small>Semua paket punya fitur yang sama.</small></label>
+
+          <label class="field"><span class="lbl">Nomor WhatsApp kamu (wajib)</span><input id="f-whatsapp" required class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxxx"></label>
+          <label class="field"><span class="lbl">Nama link (opsional)</span><span class="slug"><span>/u/</span><input id="f-slug" class="input" type="text" autocomplete="off" autocapitalize="none" placeholder="nadira"></span><small><b id="link-preview"></b> Jika sudah dipakai, kami tambahkan angka di akhir.</small></label>
+          <details class="extras"><summary>Tanggal, lagu &amp; tambahan (opsional)</summary>
+          <label class="field"><span class="lbl">Tanggal momen</span><input id="f-date" class="input" type="date"></label>
           <label class="field"><span class="lbl">Catatan lagu untuk admin</span><input id="f-song" class="input" type="text" autocomplete="off" placeholder="Judul lagu atau link"><small>Yang diputar di website adalah file lagu yang kamu unggah di editor.</small></label>
-          <fieldset style="border:0;margin:0 0 .5rem;padding:0"><legend style="font-size:.875rem;font-weight:700;margin-bottom:.5rem;padding:0">Tambahan (opsional)</legend><div id="addons"></div></fieldset>
-          
+          <fieldset style="border:0;margin:0 0 .5rem;padding:0"><legend style="font-size:.875rem;font-weight:700;margin-bottom:.5rem;padding:0">Tambahan (opsional)</legend><div id="addons"></div></fieldset></details>
+
 
           <div class="actions"><button type="button" class="btn btn-line" data-action="to-editor">← Ucapan</button><button type="button" class="btn btn-solid" data-action="to-2">Periksa pesanan →</button></div>
         </div>
         <div id="order-step-2" hidden>
-          <h3>Periksa sebelum mengunggah</h3>
-          <dl class="inv" id="review"></dl>
-          <h3>Metode pembayaran simulasi</h3><p class="note">Tidak ada tagihan. Jangan transfer uang. Saat membuat invoice, foto dan video akan diunggah.</p>
+          <h3>Pilih metode simulasi</h3><p class="note">Pembuatan invoice akan mengunggah filemu. Setelah terbit, siapa pun yang punya link bisa melihat kado.</p>
           <div class="methods" id="methods"></div>
           <p id="media-status" role="status"></p><p class="form-error" id="upload-error" role="alert"></p>
+          <h3>Data kadomu</h3>
+          <dl class="inv" id="review"></dl>
           <div class="actions"><button type="button" class="btn btn-line" data-action="to-1">← Detail</button><button type="button" class="btn btn-solid" data-action="make-invoice">Buat invoice</button></div>
         </div>
-        <div id="order-step-3" hidden><h3>Rincian invoice</h3><div class="invoice-head"><div><small>Nomor invoice</small><strong id="inv-number">-</strong></div><span class="status st-wait" id="inv-status">Menunggu pembayaran</span></div><dl class="inv"><div><dt>Pemesan</dt><dd id="inv-customer">-</dd></div><div><dt>Penerima dan link</dt><dd id="inv-recipient">-</dd></div><div><dt>Layanan</dt><dd id="inv-item">-</dd></div><div><dt>Metode bayar</dt><dd id="inv-method">-</dd></div><div><dt>Total</dt><dd id="inv-total">-</dd></div></dl><div class="acct" id="site-box" hidden><div><small>Link website ucapanmu</small><b id="site-url" style="overflow-wrap:anywhere"></b></div><button type="button" class="btn btn-solid btn-sm" data-action="copy" data-label="Link" id="site-copy">Salin</button></div><p class="note" id="pay-note">Mode simulasi: tidak ada uang yang ditagih. Tekan "Terbitkan" untuk menerbitkan website.</p><p class="form-error" id="pay-error" role="alert"></p><div class="row"><button type="button" class="btn btn-solid" data-action="pay" id="pay-btn">Terbitkan (simulasi)</button><a class="btn btn-solid" id="site-open" href="#" target="_blank" rel="noopener" hidden>Buka website</a><a class="btn btn-line" id="wa-link" href="#" target="_blank" rel="noopener">Hubungi admin</a><button type="button" class="btn btn-line" data-action="to-1" id="edit-order">Ubah pesanan</button><button type="button" class="btn btn-line" data-action="new-order" id="new-order" hidden>Buat pesanan baru</button></div></div></form>
-      </div><aside class="summary on-dark" aria-live="polite" aria-label="Ringkasan pesanan"><h3>Ringkasan</h3><dl><dt>Template</dt><dd id="summary-template">-</dd><dt>Paket</dt><dd id="summary-package">-</dd><dt>Tambahan</dt><dd id="summary-addons">Tidak ada</dd></dl><div class="total"><span>Total</span><b class="js-total">Rp 0</b></div><ul><li>Pratinjau sebelum membayar</li><li>Website terbit setelah pembayaran</li><li>Siapa pun yang punya link bisa membuka ucapanmu</li></ul></aside></div>
+        <div id="order-step-3" hidden><div class="invoice-head"><div><small>Nomor invoice</small><strong id="inv-number">-</strong></div><span class="status st-wait" id="inv-status">Belum terbit</span></div><div class="acct" id="site-box" hidden><div><small>Salin link ini untuk dibagikan</small><b id="site-url" style="overflow-wrap:anywhere"></b></div><button type="button" class="btn btn-solid btn-sm" data-action="copy" data-label="Link" id="site-copy">Salin</button></div><p class="note" id="pay-note">Kadomu belum terbit. Pilih “Terbitkan” untuk mendapatkan link. Simulasi ini gratis, jangan transfer uang.</p><p class="form-error" id="pay-error" role="alert"></p><div class="row"><button type="button" class="btn btn-solid" data-action="pay" id="pay-btn">Terbitkan (simulasi)</button><a class="btn btn-solid" id="site-open" href="#" target="_blank" rel="noopener" hidden>Buka website</a><a class="btn btn-line" id="wa-link" href="#" target="_blank" rel="noopener">Hubungi admin</a><button type="button" class="btn btn-line" data-action="to-1" id="edit-order">Ubah pesanan</button><button type="button" class="btn btn-line" data-action="new-order" id="new-order" hidden>Buat pesanan baru</button></div>
+          <details class="extras" open><summary>Rincian invoice</summary><dl class="inv"><div><dt>Pemesan</dt><dd id="inv-customer">-</dd></div><div><dt>Penerima dan link</dt><dd id="inv-recipient">-</dd></div><div><dt>Layanan</dt><dd id="inv-item">-</dd></div><div><dt>Metode bayar</dt><dd id="inv-method">-</dd></div><div><dt>Total</dt><dd id="inv-total">-</dd></div></dl></details></div></form>
+      </div><aside class="summary on-dark" aria-live="polite" aria-label="Ringkasan pesanan"><h3>Ringkasan</h3><dl><dt>Template</dt><dd id="summary-template">-</dd><dt>Paket</dt><dd id="summary-package">-</dd><dt>Tambahan</dt><dd id="summary-addons">Tidak ada</dd></dl><div class="total"><span>Total</span><b class="js-total">Rp 0</b></div><ul><li>Periksa ucapan sebelum mengunggah</li><li>Terbitkan kado dari invoice</li><li>Siapa pun yang punya link bisa membuka ucapanmu</li></ul></aside></div>
     </div></section>
-    <section class="section" id="faq"><div class="wrap"><div class="section-head"><h2>Pertanyaan yang sering muncul</h2></div><div class="faq"><details><summary>Berapa lama pembuatannya?</summary><p>Website terbit otomatis setelah pembayaran berhasil. Saat ini pembayaran masih simulasi.</p></details><details><summary>Boleh revisi kalau ada salah ketik atau mau ganti foto?</summary><p>Ubah sepuasnya sebelum membayar. Setelah website terbit, isinya belum bisa diubah lewat situs ini.</p></details><details><summary>Bisa diberi kata sandi supaya hanya dia yang bisa buka?</summary><p>Belum bisa. Siapa pun yang punya link bisa membuka website-nya, jadi bagikan hanya ke orang yang kamu tuju.</p></details></div></div></section>
+    <section class="section" id="faq" hidden><div class="wrap"><div class="section-head"><h2>Pertanyaan yang sering muncul</h2></div><div class="faq"><details><summary>Berapa lama pembuatannya?</summary><p>Website terbit otomatis setelah pembayaran berhasil. Saat ini pembayaran masih simulasi.</p></details><details><summary>Boleh revisi kalau ada salah ketik atau mau ganti foto?</summary><p>Ubah sepuasnya sebelum membayar. Setelah website terbit, isinya belum bisa diubah lewat situs ini.</p></details><details><summary>Bisa diberi kata sandi supaya hanya dia yang bisa buka?</summary><p>Belum bisa. Siapa pun yang punya link bisa membuka website-nya, jadi bagikan hanya ke orang yang kamu tuju.</p></details></div></div></section>
   </main>
-  <footer class="site-footer on-dark"><div class="wrap"><div class="foot-grid"><div><p class="foot-title">Sampaikan</p><p>Studio kecil yang membuat website ucapan digital untuk ulang tahun, anniversary, confession, dan momen penting lainnya.</p></div><div><p class="foot-title">Halaman</p><ul><li><a href="/#katalog">Template</a></li><li><a href="/#harga">Harga</a></li><li><a href="/#katalog">Buat kado →</a></li></ul></div><div><p class="foot-title">Kontak</p><ul><li>WhatsApp: <a id="foot-wa" href="#">-</a></li><li>Instagram: <span data-bind="instagram">-</span></li><li>Layanan: <span data-bind="hours">-</span></li></ul></div></div><p class="copy">&copy; 2026 Sampaikan Digital Studio.</p></div></footer>
+  <footer class="site-footer on-dark" hidden><div class="wrap"><div class="foot-grid"><div><p class="foot-title">Sampaikan</p><p>Studio kecil yang membuat website ucapan digital untuk ulang tahun, anniversary, confession, dan momen penting lainnya.</p></div><div><p class="foot-title">Halaman</p><ul><li><a href="/#katalog">Template</a></li><li><a href="/#harga">Harga</a></li><li><a href="/#katalog">Buat kado →</a></li></ul></div><div><p class="foot-title">Kontak</p><ul><li>WhatsApp: <a id="foot-wa" href="#">-</a></li><li>Instagram: <span data-bind="instagram">-</span></li><li>Layanan: <span data-bind="hours">-</span></li></ul></div></div><p class="copy">&copy; 2026 Sampaikan Digital Studio.</p></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="./js/config.js"></script><script src="./js/app.js"></script>
 </body>

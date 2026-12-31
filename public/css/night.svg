@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
+  <defs>
+    <linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fffde3"/><stop offset="1" stop-color="#efaf5f"/></linearGradient>
+    <path id="star" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#ffeab6"/>
+  </defs>
+  <g fill="none" stroke="#ffdb95" opacity=".42">
+    <ellipse cx="83" cy="56" rx="76" ry="37" transform="rotate(-22 83 56)"/>
+    <path d="M15 39 42 21 58 37M106 92 128 61 144 70"/>
+  </g>
+  <path d="M97 15A36 36 0 1 0 118 70A34 34 0 0 1 97 15" fill="url(#moon)"/>
+  <use href="#star" x="104" y="43" transform="translate(-52 -21) scale(1.5)"/>
+  <use href="#star" x="42" y="21"/><use href="#star" x="128" y="61"/><use href="#star" x="34" y="78"/>
+  <g fill="#ffda93"><circle cx="15" cy="39" r="2"/><circle cx="58" cy="37" r="2"/><circle cx="106" cy="92" r="2"/><circle cx="144" cy="70" r="2"/><circle cx="125" cy="19" r="2"/><circle cx="68" cy="95" r="1.5"/><circle cx="17" cy="63" r="1.5"/></g>
+</svg>
