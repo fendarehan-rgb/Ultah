@@ -189,3 +189,52 @@ html:has(.store,.ordering) {scroll-behavior:auto;scroll-padding-bottom:var(--bot
   #package-grid .features {margin:0 0 .25rem}
   .ordering[data-step="0"] .canvas-wrap {height:clamp(280px,calc(100dvh - 22rem),350px)}
 }
+
+/* Katalog dan isian kado */
+#template-grid .tpl-top {display:flex;flex-direction:column;justify-content:center;min-height:clamp(5rem,11vh,9rem);padding-right:38%}
+#template-grid [data-theme="malam-berbintang"] {background-image:linear-gradient(110deg,#101529,#252e5e 64%,#554164)}
+#template-grid [data-theme="scrapbook"] {background-image:linear-gradient(110deg,#642d29,#9f5041 64%,#cf8a5b)}
+#template-grid .tpl-top::after {inset:0 1% 0 auto;width:38%;height:100%;border:0;border-radius:0;background:no-repeat center/contain}
+#template-grid [data-theme="malam-berbintang"]::after {background-image:url(night.svg)}
+#template-grid [data-theme="scrapbook"]::after {background-image:url(paper.svg)}
+#template-grid .tpl-top small {color:#ffdfb2;text-transform:uppercase;letter-spacing:.13em;font-size:.68rem}
+#template-grid .tpl-body .row {gap:.55rem}
+#template-grid .tpl-body .btn {flex:auto;margin:0;min-height:44px}
+#pesan .template-bar select {min-width:0}
+#check-content {padding:.55rem .75rem;font-size:.82rem;gap:.35rem;min-height:44px}
+#check-content.complete,#check-items .done span {color:#246548;background:#e9f6ea}
+#check-items button {
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  width:100%;padding:.7rem 0;border:0;border-bottom:1px solid var(--line);
+  background:white;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;
+}
+#check-items span {padding:.25rem .55rem;background:#fff1e3;border-radius:12px;font-size:.8rem;color:#883b27}
+.extras {margin:1rem 0;border-block:1px solid var(--line)}
+.extras summary {padding:1rem 0;font-size:.9rem;font-weight:700;cursor:pointer;color:var(--deep)}
+#link-preview {display:block;color:var(--coffee);overflow-wrap:anywhere}
+@media(max-width:800px){
+  #pesan .order-heading {gap:.65rem;margin-bottom:.85rem}
+  #pesan .order-grid {gap:.8rem}
+  #pesan .panel {padding:1rem}
+  #pesan .summary {padding:.75rem 1rem}
+  .ordering[data-step="1"] #pesan .summary dl {display:none}
+  .ordering[data-step="1"] #pesan .summary .total {padding:0;margin:0;border:0}
+  #pesan .inv>div {display:flex;justify-content:space-between;gap:.6rem;padding:.45rem 0;font-size:.89rem}
+  #pesan .inv dd {text-align:right;min-width:0}
+  #pesan .inv dt {flex-shrink:0;max-width:42%}
+  #pesan .invoice-head {flex-wrap:wrap}
+  #pesan .template-bar {gap:.4rem}
+  #template-grid .tpl-body .btn {padding-inline:.55rem}
+}
+#check-content #media-count {margin:0;color:inherit}
+#pesan #methods {margin:.85rem 0 1.15rem;gap:.55rem;grid-template-columns:repeat(auto-fit,minmax(min(7rem,100%),1fr))}
+#pesan #methods .method {padding:.8rem .4rem;text-align:center;min-width:0;font-size:.85rem}
+#pesan #methods small {display:none}
+#order-step-2 .note {margin:.65rem 0;padding:.65rem;font-size:.85rem}
+#order-step-2 .inv {margin:.65rem 0 0}
+#order-step-2 .inv div:last-child {border-bottom:0}
+#pesan #check-items button {background:transparent}
+@media(max-width:360px){
+  #pesan .template-bar select {font-size:.875rem;padding-inline:.45rem}
+  #check-content {padding-inline:.55rem}
+}
